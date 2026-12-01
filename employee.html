@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محادثة موظف — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="office.html">مكتبي</a>
+      <a href="manager.html">المدير</a>
+      <a href="plans.html">الخطط</a>
+      <a href="market.html">السوق</a>
+      <a href="sell.html">اعرض موظفك</a>
+      <a href="settings.html">الإعدادات</a>
+    </div>
+    <a class="btn ghost" id="authLink" href="login.html">دخول</a>
+  </nav>
+
+  <div class="emphead card" id="empHead" style="display:none">
+    <div class="avatar" id="empAvatar">؟</div>
+    <div class="info">
+      <h3 id="empName">…</h3>
+      <p id="empRole">…</p>
+    </div>
+    <span class="status on" id="empStatus"><span class="dot"></span>شغال</span>
+    <button class="btn ghost sm" id="absentBtn" style="display:none">🌙 غياب</button>
+  </div>
+
+  <div class="notice" id="coverNote" style="display:none">🌙 الموظف ده غايب النهاردة — <b>محمد المدير</b> بيغطي شغله بنفس مهاراته لحد ما يرجع.</div>
+  <div class="notice">🧠 الموظف بيرد بمهارات حقيقية شغالة + ذاكرة بيتعلّم منها. الردود اللي عليها علامة «عقل تجريبي» جاية من خدمة مجانية خارجية (ردودها مش مضمونة ومحدودة العدد في اليوم) — متبعتش بيانات حساسة فيها.</div>
+
+  <div class="empgrid">
+    <div class="chatbox card">
+      <div class="chatlog" id="chatLog"></div>
+      <div class="chat-input">
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك للموظف…" autocomplete="off">
+        <button id="sendBtn" class="sendbtn">➤</button>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="side" id="ownerSide" style="display:none">
+      <div class="card teachbox">
+        <h4>🎓 علّمه رد جديد</h4>
+        <p class="hint">لو حد سأل السؤال ده، الموظف يرد بالرد ده — بيتحفظ في قاعدة معرفته وبيستخدمه فوراً.</p>
+        <input id="teachQ" placeholder="السؤال أو كلماته… مثال: مواعيد الشحن">
+        <textarea id="teachA" rows="3" placeholder="الرد الصح…"></textarea>
+        <button class="btn" id="teachBtn">احفظ في قاعدة المعرفة</button>
+      </div>
+      <div class="card">
+        <h4>📚 قاعدة المعرفة (<span id="kbCount">0</span>)</h4>
+        <div id="kbList" class="kblist"></div>
+      </div>
+      <div class="card" id="unansCard" style="display:none">
+        <h4>❓ أسئلة محتاجة تعليم</h4>
+        <div id="unansList" class="kblist"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div></footer>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { sb, requireAuth, paintAuthLink, getProfile, toast, timeAr, toAr } from './db.js';
+import { think, SOURCE_LABELS } from './brain.js';
+import { ROLES, guessRole } from './skills.js';
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const empId = params.get('id');
+let sess, office, emp, profile, history = [];
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function msgHtml(text) { return esc(text).replace(/\n/g, '<br>'); }
+
+function addMsg(sender, text, source, ts, q) {
+  const log = $('chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (sender === 'user' ? 'user' : 'bot');
+  div.innerHTML = msgHtml(text);
+  if (sender !== 'user') {
+    const meta = document.createElement('div');
+    meta.className = 'src-tag';
+    meta.textContent = (source && SOURCE_LABELS[source] ? SOURCE_LABELS[source] : '') +
+      (ts ? ' · ' + timeAr(ts) : '');
+    div.appendChild(meta);
+    if (office && sess && office.owner_id === sess.user.id && q) {
+      const btn = document.createElement('button');
+      btn.className = 'corrbtn';
+      btn.textContent = '✏️ صحح الرد';
+      btn.onclick = () => correct(q, text);
+      div.appendChild(btn);
+    }
+  }
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+function typing(on) {
+  let t = document.getElementById('typingRow');
+  if (on && !t) {
+    t = document.createElement('div');
+    t.id = 'typingRow';
+    t.className = 'msg bot';
+    t.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    $('chatLog').appendChild(t);
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  } else if (!on && t) t.remove();
+}
+
+async function persist(sender, text, source) {
+  await sb.from('chat_messages').insert({ employee_id: emp.id, sender, text, source: source || null });
+}
+
+async function send() {
+  const inp = $('msgInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  addMsg('user', text, null, new Date().toISOString());
+  history.push({ sender: 'user', text });
+  await persist('user', text);
+  typing(true);
+  $('sendBtn').disabled = true;
+  try {
+    const covering = emp.is_absent && emp.role !== 'manager';
+    const res = await think({ sb, office, emp }, text, history);
+    let out = res.text;
+    if (covering) out = '🎩 المدير بيغطي شغل ' + emp.name + ':\n' + out;
+    typing(false);
+    addMsg('employee', out, res.source, new Date().toISOString(), text);
+    history.push({ sender: 'employee', text: out });
+    await persist(covering ? 'manager' : 'employee', out, res.source);
+  } catch (e) {
+    typing(false);
+    addMsg('employee', 'حصلت مشكلة وأنا بفكر 🤯 جرّب تاني بعد شوية.', 'fallback', new Date().toISOString(), text);
+  }
+  $('sendBtn').disabled = false;
+  inp.focus();
+}
+
+async function correct(question, oldAnswer) {
+  const v = prompt('اكتب الرد الصح — الموظف هيتعلمه ويستخدمه مع أي سؤال شبه ده:');
+  if (!v || !v.trim()) return;
+  const { error } = await sb.from('employee_memory').insert({
+    employee_id: emp.id, kind: 'correction', question: question.slice(0, 200), content: v.trim()
+  });
+  toast(error ? 'مشكلة في الحفظ' : 'اتعلّم الرد الجديد ✅', !error);
+}
+
+async function loadKb() {
+  const { data } = await sb.from('employee_kb').select('*').eq('employee_id', emp.id).order('created_at');
+  const list = data || [];
+  $('kbCount').textContent = toAr(list.length);
+  $('kbList').innerHTML = list.length ? '' : '<p class="hint">لسه فاضية — علّمه أول رد من الفورم اللي فوق.</p>';
+  list.forEach(k => {
+    const row = document.createElement('div');
+    row.className = 'kbrow';
+    row.innerHTML = `<div><b>${esc(k.topic)}</b><span>${esc(k.answer)}</span></div>`;
+    const del = document.createElement('button');
+    del.className = 'corrbtn';
+    del.textContent = '🗑️';
+    del.onclick = async () => {
+      await sb.from('employee_kb').delete().eq('id', k.id);
+      toast('اتمسحت');
+      loadKb();
+    };
+    row.appendChild(del);
+    $('kbList').appendChild(row);
+  });
+}
+
+async function loadUnanswered() {
+  const { data } = await sb.from('employee_memory').select('*')
+    .eq('employee_id', emp.id).eq('kind', 'unanswered').order('created_at', { ascending: false }).limit(10);
+  const list = data || [];
+  $('unansCard').style.display = list.length ? '' : 'none';
+  $('unansList').innerHTML = '';
+  list.forEach(u => {
+    const row = document.createElement('div');
+    row.className = 'kbrow';
+    row.innerHTML = `<div><b>${esc(u.question || u.content)}</b></div>`;
+    const btn = document.createElement('button');
+    btn.className = 'corrbtn';
+    btn.textContent = '🎓 علّمه';
+    btn.onclick = () => {
+      $('teachQ').value = (u.question || '').replace(/^سؤال محتاج تعليم: /, '');
+      $('teachA').focus();
+      row.dataset.mid = u.id;
+      window._unansId = u.id;
+    };
+    row.appendChild(btn);
+    $('unansList').appendChild(row);
+  });
+}
+
+async function seedKbIfEmpty() {
+  if (emp.role !== 'sara') return;
+  const { data } = await sb.from('employee_kb').select('id').eq('employee_id', emp.id).limit(1);
+  if (data && data.length) return;
+  const seeds = [
+    { topic: 'مواعيد الشحن والتوصيل', answer: 'الشحن بياخد من ٢ لـ ٥ أيام عمل حسب المحافظة. (مثال — صاحب المكتب يعدّله ببياناته الحقيقية)' },
+    { topic: 'سياسة الاسترجاع والاستبدال', answer: 'تقدر تسترجع أو تستبدل خلال ١٤ يوم بحالة المنتج الأصلية. (مثال — صاحب المكتب يعدّله)' },
+    { topic: 'طرق الدفع المتاحة', answer: 'الدفع عند الاستلام متاح. (مثال — صاحب المكتب يعدّله)' }
+  ];
+  await sb.from('employee_kb').insert(seeds.map(s => ({ ...s, employee_id: emp.id, created_by: sess.user.id })));
+}
+
+async function boot() {
+  sess = await requireAuth('employee.html?id=' + (empId || ''));
+  if (!sess) return;
+  paintAuthLink();
+  profile = await getProfile();
+  if (!empId) { location.href = 'office.html'; return; }
+
+  const { data: e } = await sb.from('employees').select('*').eq('id', empId).maybeSingle();
+  if (!e) { toast('الموظف ده مش موجود', false); location.href = 'office.html'; return; }
+  emp = e;
+  const { data: o } = await sb.from('offices').select('*').eq('id', emp.office_id).maybeSingle();
+  office = o;
+
+  // تحديد الدور أول مرة
+  if (emp.role === 'generic') {
+    const g = guessRole(emp.job_title, emp.name);
+    if (g !== 'generic') {
+      emp.role = g;
+      await sb.from('employees').update({ role: g }).eq('id', emp.id);
+    }
+  }
+  const role = ROLES[emp.role] || ROLES.generic;
+
+  document.title = emp.name + ' — مكتبك';
+  $('empHead').style.display = '';
+  $('empAvatar').textContent = role.avatar;
+  $('empAvatar').style.background = `linear-gradient(135deg,${role.color},#ec4899)`;
+  $('empName').textContent = emp.name + ' — ' + (emp.job_title || role.label);
+  $('empRole').textContent = 'الدور: ' + role.label + ' · النقاط: ' + toAr(emp.score);
+  paintStatus();
+
+  // الغياب/التغطية
+  if (office && office.owner_id === sess.user.id) {
+    $('absentBtn').style.display = '';
+    $('ownerSide').style.display = '';
+  }
+  $('absentBtn').onclick = async () => {
+    const v = !emp.is_absent;
+    const { error } = await sb.from('employees').update({ is_absent: v }).eq('id', emp.id);
+    if (!error) { emp.is_absent = v; paintStatus(); toast(v ? 'اتسجل غايب — المدير هيغطي شغله' : 'رجع شغال ✅'); }
+  };
+
+  // مقترحات حسب الدور
+  const chipTexts = emp.role === 'karim'
+    ? ['الطلبات النهاردة', 'طلب: ٢ علبة — اسم: أحمد سمير — عنوان: ١٢ ش التحرير، الدقي — 01012345678', 'أكد الطلب']
+    : emp.role === 'manager'
+      ? ['تقرير الفريق', 'الطلبات النهاردة', 'مين غايب النهاردة؟']
+      : ['مواعيد الشحن؟', 'سياسة الاسترجاع؟', 'عايز أكلم صاحب المكتب'];
+  chipTexts.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'pill';
+    b.textContent = c;
+    b.onclick = () => { $('msgInput').value = c; send(); };
+    $('chips').appendChild(b);
+  });
+
+  // التاريخ
+  const { data: msgs } = await sb.from('chat_messages').select('*').eq('employee_id', emp.id)
+    .order('created_at', { ascending: true }).limit(60);
+  history = msgs || [];
+  if (!history.length) {
+    addMsg('employee', `أهلاً بيك! 👋 أنا ${emp.name}، ${emp.job_title || role.label}. ابعتلي أي رسالة وأنا هرد عليك — وأنا بتعلّم من تصحيحاتك.`, 'skill', new Date().toISOString(), null);
+  } else {
+    let lastUser = null;
+    history.forEach(m => {
+      if (m.sender === 'user') lastUser = m.text;
+      addMsg(m.sender, m.text, m.source, m.created_at, m.sender === 'user' ? null : lastUser);
+    });
+  }
+
+  await seedKbIfEmpty();
+  await loadKb();
+  await loadUnanswered();
+
+  $('teachBtn').onclick = async () => {
+    const q = $('teachQ').value.trim(), a = $('teachA').value.trim();
+    if (!q || !a) { toast('اكتب السؤال والرد', false); return; }
+    const { error } = await sb.from('employee_kb').insert({
+      employee_id: emp.id, topic: q, answer: a, created_by: sess.user.id
+    });
+    if (error) { toast('مشكلة في الحفظ', false); return; }
+    if (window._unansId) {
+      await sb.from('employee_memory').delete().eq('id', window._unansId);
+      window._unansId = null;
+    }
+    $('teachQ').value = ''; $('teachA').value = '';
+    toast('اتحفظ في قاعدة المعرفة ✅');
+    loadKb(); loadUnanswered();
+  };
+
+  $('sendBtn').onclick = send;
+  $('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+}
+
+function paintStatus() {
+  const st = $('empStatus');
+  if (emp.is_absent) {
+    st.className = 'status off';
+    st.innerHTML = '<span class="dot"></span>غايب';
+    $('coverNote').style.display = emp.role === 'manager' ? 'none' : '';
+  } else {
+    st.className = 'status on';
+    st.innerHTML = '<span class="dot"></span>شغال';
+    $('coverNote').style.display = 'none';
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
