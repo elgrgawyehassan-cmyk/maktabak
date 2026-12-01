@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدخول — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="index.html">الرئيسية</a>
+      <a href="plans.html">الخطط</a>
+      <a href="market.html">السوق</a>
+    </div>
+    <a class="btn ghost" href="index.html">الرئيسية</a>
+  </nav>
+
+  <div class="auth-card">
+    <h2 id="authTitle">تسجيل الدخول</h2>
+    <div class="auth-tabs">
+      <button class="pill active" id="tabIn">دخول</button>
+      <button class="pill" id="tabUp">حساب جديد</button>
+    </div>
+
+    <div class="notice" id="cfgNotice" style="display:none">
+      ⚙️ الموقع لسه متوصلش بقاعدة البيانات — صاحب الموقع لسه مضفش مفاتيح Supabase في ملف config.js (الخطوات في SETUP.md).
+    </div>
+
+    <div class="form">
+      <label id="nameLbl" style="display:none">اسمك</label>
+      <input id="f-name" type="text" placeholder="مثال: حسن" style="display:none" autocomplete="name">
+      <label>الإيميل</label>
+      <input id="f-email" type="email" placeholder="you@example.com" autocomplete="email" dir="ltr" style="text-align:left">
+      <label>الباسورد</label>
+      <input id="f-pass" type="password" placeholder="٦ حروف على الأقل" autocomplete="current-password" dir="ltr" style="text-align:left">
+      <button class="btn" id="goBtn" style="width:100%;margin-top:18px">دخول</button>
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
+
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div></footer>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { sb, configured, getSession, errAr } from './db.js';
+
+const next = new URLSearchParams(location.search).get('next') || 'office.html';
+const tabIn = document.getElementById('tabIn'), tabUp = document.getElementById('tabUp');
+const nameF = document.getElementById('f-name'), nameLbl = document.getElementById('nameLbl');
+const title = document.getElementById('authTitle'), goBtn = document.getElementById('goBtn');
+const msg = document.getElementById('authMsg');
+let mode = 'in';
+
+if (!configured) document.getElementById('cfgNotice').style.display = '';
+if (await getSession()) location.href = next;
+
+function setMode(m) {
+  mode = m;
+  tabIn.classList.toggle('active', m === 'in');
+  tabUp.classList.toggle('active', m === 'up');
+  nameF.style.display = m === 'up' ? '' : 'none';
+  nameLbl.style.display = m === 'up' ? '' : 'none';
+  title.textContent = m === 'up' ? 'حساب جديد' : 'تسجيل الدخول';
+  goBtn.textContent = m === 'up' ? 'إنشاء الحساب' : 'دخول';
+  msg.textContent = ''; msg.className = 'auth-msg';
+}
+tabIn.onclick = () => setMode('in');
+tabUp.onclick = () => setMode('up');
+
+goBtn.onclick = async () => {
+  if (!sb) return;
+  const email = document.getElementById('f-email').value.trim();
+  const pass = document.getElementById('f-pass').value;
+  const name = nameF.value.trim();
+  msg.className = 'auth-msg'; msg.textContent = '';
+  if (!email || !pass) { msg.textContent = 'اكتب الإيميل والباسورد'; msg.classList.add('err'); return; }
+  goBtn.disabled = true; goBtn.textContent = 'لحظة…';
+  try {
+    if (mode === 'up') {
+      const { error } = await sb.auth.signUp({ email, password: pass, options: { data: { display_name: name || email.split('@')[0] } } });
+      if (error) throw error;
+      location.href = next;
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if (error) throw error;
+      location.href = next;
+    }
+  } catch (e) {
+    msg.textContent = errAr(e); msg.classList.add('err');
+    goBtn.disabled = false; goBtn.textContent = mode === 'up' ? 'إنشاء الحساب' : 'دخول';
+  }
+};
+document.getElementById('f-pass').addEventListener('keydown', e => { if (e.key === 'Enter') goBtn.click(); });
+</script>
+</body>
+</html>

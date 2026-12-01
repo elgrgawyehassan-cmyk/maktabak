@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المدير — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="office.html">مكتبي</a>
+      <a href="manager.html">المدير</a>
+      <a href="plans.html">الخطط</a>
+      <a href="market.html">السوق</a>
+      <a href="sell.html">اعرض موظفك</a>
+      <a href="settings.html">الإعدادات</a>
+    </div>
+    <a class="btn ghost" id="authLink" href="login.html">دخول</a>
+  </nav>
+
+  <div class="office-head">
+    <h1>🎯 كلم المدير</h1>
+    <span class="badge mid">محمد — مدير المكتب</span>
+  </div>
+
+  <div class="notice">🧠 دي واجهة المحادثة مع المدير بشكلها النهائي. الفهم والتنفيذ الحقيقي بيحتاجوا "العقل"، ولسه متوصلش — اللي تحته مثال لشكل الشغل لما يتصل.</div>
+
+  <div class="mgr-grid">
+    <!-- المحادثة -->
+    <div class="mgr-chat">
+      <div class="mgr-chat-head">
+        <div class="avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);width:46px;height:46px;font-size:19px">م</div>
+        <div>
+          <h3>محمد — مدير المكتب</h3>
+          <div class="sub">قوله عايز إيه بالظبط، وهو يوزع الشغل على الموظفين ويتابعهم</div>
+        </div>
+        <span class="badge off" style="margin-right:auto">العقل: غير متصل</span>
+      </div>
+      <div class="mgr-body">
+        <div class="demo-tag">مثال توضيحي لشكل المحادثة</div>
+        <div class="msg user">عايز موظف يرد على رسايل الواتساب ويأكد الطلبات الجديدة</div>
+        <div class="msg bot">تمام يا حسن 👌 هكلّف <b>سارة</b> بالرد على رسايل واتساب، و<b>كريم</b> بتأكيد الطلبات الجديدة. هتابعهم وأبلغك أول بأول.</div>
+        <div class="msg bot">✅ كريم بدأ تأكيد الطلبات — خلص ٥ من ٧.<br>⏳ سارة بترد على الرسايل دلوقتي.</div>
+      </div>
+      <div class="mgr-input">
+        <input type="text" placeholder="اكتب طلبك للمدير… (هيتفعّل لما العقل يتوصل)" disabled>
+        <button disabled>➤</button>
+      </div>
+    </div>
+
+    <!-- لوحة المهام -->
+    <div class="mgr-tasks">
+      <h3>📋 مهام شغالة <span class="demo-tag" style="display:inline-block;margin:0 8px 0 0">مثال</span></h3>
+      <div class="task-row">
+        <div class="avatar" style="background:#e5649c;width:38px;height:38px;font-size:15px">س</div>
+        <div class="tinfo"><b>الرد على رسايل واتساب</b><span>سارة — خدمة العملاء</span></div>
+        <span class="tstatus doing">قيد التنفيذ</span>
+      </div>
+      <div class="task-row">
+        <div class="avatar" style="background:#22c8a5;width:38px;height:38px;font-size:15px">ك</div>
+        <div class="tinfo"><b>تأكيد الطلبات الجديدة</b><span>كريم — تأكيد الطلبات</span></div>
+        <span class="tstatus progress">تم ٥/٧</span>
+      </div>
+      <div class="task-row">
+        <div class="avatar" style="background:#f2b544;width:38px;height:38px;font-size:15px">م</div>
+        <div class="tinfo"><b>بوستات الكولكشن الجديد</b><span>منى — المحتوى</span></div>
+        <span class="tstatus queued">مجدولة</span>
+      </div>
+      <div class="task-row">
+        <div class="avatar" style="background:#8b6ff0;width:38px;height:38px;font-size:15px">ي</div>
+        <div class="tinfo"><b>التقرير اليومي للمبيعات</b><span>يوسف — التقارير</span></div>
+        <span class="tstatus done">تم ✅</span>
+      </div>
+      <div class="mgr-note">لما تكتب للمدير طلب، المهمة بتظهر هنا بحالتها لحظة بلحظة.</div>
+    </div>
+  </div>
+
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div>
+  </footer>
+</div>
+
+<button class="chat-launcher" onclick="document.getElementById('chatPanel').classList.toggle('open')" aria-label="المساعد">🤖</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="ca">🤖</div>
+    <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
+    <span class="soon-badge">العقل قريباً</span>
+  </div>
+  <div class="chat-body">
+    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
+    <div class="msg user">عايز أعرف إيه الفرق بين الخطط؟</div>
+    <div class="msg bot">لما "العقل" يتوصل هقدر أرد عليك فوراً وأشرحلك كل خطة بالتفصيل. دلوقتي تقدر تشوف صفحة الخطط من المنيو فوق ✨</div>
+  </div>
+  <div class="chat-input">
+    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
+    <button disabled>➤</button>
+  </div>
+</div>
+<script src="config.js"></script>
+<script type="module">import { paintAuthLink } from './db.js'; paintAuthLink();</script>
+</body>
+</html>

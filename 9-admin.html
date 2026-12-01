@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="office.html">مكتبي</a>
+      <a href="manager.html">المدير</a>
+      <a href="plans.html">الخطط</a>
+      <a href="market.html">السوق</a>
+      <a href="sell.html">اعرض موظفك</a>
+      <a href="settings.html">الإعدادات</a>
+    </div>
+    <a class="btn ghost" id="authLink" href="login.html">دخول</a>
+  </nav>
+
+  <div class="office-head">
+    <h1>👑 لوحة تحكم المالك</h1>
+    <span class="badge owner">حسن — مالك المنصة</span>
+  </div>
+
+  <div class="notice" id="cfgNotice" style="display:none">⚙️ اللوحة هتشتغل أول ما الموقع يتصل بقاعدة البيانات (الخطوات في SETUP.md).</div>
+  <div class="notice" id="notOwner" style="display:none">🔒 الصفحة دي لمالك المنصة بس.</div>
+
+  <div id="adminBody" style="display:none">
+    <div class="totals" id="totals"></div>
+
+    <div class="acct">
+      <h3>🔌 مفاتيح المنصة</h3>
+      <div style="color:var(--muted);font-size:12.5px;margin-bottom:12px">تشغيل/إيقاف مميزات فوراً — من غير ما ترفع ملفات تاني.</div>
+      <div id="flagsBox"></div>
+    </div>
+
+    <div class="acct">
+      <h3>🧾 طلبات الشراء والعمولات</h3>
+      <div style="color:var(--muted);font-size:12.5px;margin-bottom:14px">مفيش دفع إلكتروني لسه: بتأكد استلام الفلوس بنفسك، وبعدين تضغط "تأكيد الدفع" عشان الكود والباسورد يظهروا للمشتري.</div>
+      <div class="totals" id="ownerTotals"></div>
+      <div id="orderRows"></div>
+    </div>
+
+    <div class="acct">
+      <h3>🛍️ الإشراف على العروض</h3>
+      <div style="color:var(--muted);font-size:12.5px;margin-bottom:14px">إخفاء عرض مخالف بيشيله من السوق فوراً، والبائع مش يقدر يرجّعه بنفسه.</div>
+      <div id="listingRows"></div>
+    </div>
+
+    <div class="acct">
+      <h3>👥 المستخدمون</h3>
+      <div id="userRows"></div>
+    </div>
+  </div>
+
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div></footer>
+</div>
+
+<button class="chat-launcher" onclick="document.getElementById('chatPanel').classList.toggle('open')" aria-label="المساعد">🤖</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="ca">🤖</div>
+    <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
+    <span class="soon-badge">العقل قريباً</span>
+  </div>
+  <div class="chat-body">
+    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
+  </div>
+  <div class="chat-input">
+    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
+    <button disabled>➤</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { sb, configured, getSession, getProfile, paintAuthLink, getFlags, toAr, timeAr, errAr, toast } from './db.js';
+
+paintAuthLink();
+
+const money = n => toAr(Number(n).toLocaleString('en-US').replace(/,/g, '٬')) + ' ج';
+const count = async table => {
+  const { count: c } = await sb.from(table).select('id', { count: 'exact', head: true });
+  return c || 0;
+};
+
+async function boot() {
+  if (!configured) { document.getElementById('cfgNotice').style.display = ''; return; }
+  const sess = await getSession();
+  if (!sess) { location.href = 'login.html?next=admin.html'; return; }
+  const me = await getProfile();
+  if (!me || !me.is_owner) { document.getElementById('notOwner').style.display = ''; return; }
+  document.getElementById('adminBody').style.display = '';
+
+  // الإجماليات
+  const [users, offices, emps, listings] = await Promise.all([
+    count('profiles'), count('offices'), count('employees'), count('listings')
+  ]);
+  const { data: activeListings } = await sb.from('listings').select('id').eq('status', 'active');
+
+  document.getElementById('totals').innerHTML =
+    '<div class="t"><b>' + toAr(users) + '</b><span>مستخدم</span></div>'
+    + '<div class="t"><b>' + toAr(offices) + '</b><span>مكتب</span></div>'
+    + '<div class="t"><b>' + toAr(emps) + '</b><span>موظف</span></div>'
+    + '<div class="t"><b>' + toAr((activeListings || []).length) + '</b><span>عرض معروض دلوقتي</span></div>';
+
+  loadFlags();
+  loadOrders();
+  loadListings();
+  loadUsers();
+}
+
+async function loadFlags() {
+  const flags = await getFlags();
+  const defs = [
+    ['market_open', '🛒 السوق', 'قفل السوق يخفي العروض والشراء من الزوار والمشترين'],
+    ['sell_open', '💼 استقبال عروض جديدة', 'قفلها يمنع البائعين من نشر عروض جديدة (العروض القديمة تفضل)']
+  ];
+  const box = document.getElementById('flagsBox');
+  box.innerHTML = '';
+  defs.forEach(([key, label, hint]) => {
+    const on = (flags[key] ?? 'on') === 'on';
+    const row = document.createElement('div');
+    row.className = 'prow';
+    row.innerHTML = '<div class="grow"><div class="pname">' + label + '</div><div class="pdet">' + hint + '</div></div>'
+      + '<span class="ptag ' + (on ? 'actv' : 'canc') + '">' + (on ? 'شغال' : 'متوقف') + '</span>';
+    const b = document.createElement('button');
+    b.className = 'mini ' + (on ? 'no' : 'ok');
+    b.textContent = on ? 'أوقفه' : 'شغّله';
+    b.onclick = async () => {
+      const { error } = await sb.from('site_settings').upsert({ key, value: on ? 'off' : 'on', updated_at: new Date().toISOString() });
+      if (error) { toast(errAr(error), false); return; }
+      toast(label + ': ' + (on ? 'اتوقف' : 'اتشغّل') + ' ✅');
+      loadFlags();
+    };
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+
+async function loadOrders() {
+  const { data: ps, error } = await sb.from('purchases').select('*').order('created_at', { ascending: false });
+  if (error) { toast(errAr(error), false); return; }
+  const { data: ls } = await sb.from('listings').select('id, title, seller_id');
+  const { data: pf } = await sb.from('profiles').select('id, display_name');
+  const lmap = {}, pmap = {};
+  (ls || []).forEach(l => lmap[l.id] = l);
+  (pf || []).forEach(p => pmap[p.id] = p.display_name || 'مستخدم');
+
+  const active = (ps || []).filter(p => p.status === 'active');
+  const comm = active.reduce((s, p) => s + Number(p.commission), 0);
+  const total = active.reduce((s, p) => s + Number(p.amount), 0);
+  document.getElementById('ownerTotals').innerHTML =
+    '<div class="t"><b>' + toAr(active.length) + '</b><span>عملية مفعّلة</span></div>'
+    + '<div class="t"><b>' + money(comm) + '</b><span>عمولة المنصة (١٠٪)</span></div>'
+    + '<div class="t"><b>' + money(total) + '</b><span>إجمالي المبيعات</span></div>'
+    + '<div class="t"><b>' + toAr((ps || []).filter(p => p.status === 'pending_payment').length) + '</b><span>طلبات مستنية تأكيد</span></div>';
+
+  const box = document.getElementById('orderRows');
+  box.innerHTML = '';
+  if (!ps || !ps.length) { box.innerHTML = '<div class="empty">لسه مفيش طلبات شراء.</div>'; return; }
+  ps.forEach(p => {
+    const l = lmap[p.listing_id] || {};
+    const row = document.createElement('div');
+    row.className = 'prow';
+    const kindLabel = p.kind === 'buy' ? 'شراء' : 'إيجار ' + ({ hour: 'بالساعة', day: 'يومي', month: 'شهري', year: 'سنوي' }[p.rent_period] || '');
+    const tag = p.status === 'pending_payment' ? '<span class="ptag pend">مستني التأكيد</span>'
+      : p.status === 'active' ? '<span class="ptag actv">مفعّل</span>'
+      : '<span class="ptag canc">ملغي</span>';
+    row.innerHTML = '<div class="grow"><div class="pname"></div>'
+      + '<div class="pdet">' + kindLabel + ' — المبلغ ' + money(p.amount) + ' · عمولتك ' + money(p.commission) + ' · صافي البائع ' + money(p.net)
+      + '<br>المشتري: ' + (pmap[p.buyer_id] || '؟') + ' — البائع: ' + (pmap[l.seller_id] || '؟') + ' — ' + timeAr(p.created_at) + '</div></div>' + tag;
+    row.querySelector('.pname').textContent = l.title || 'عرض';
+    if (p.status === 'pending_payment') {
+      const ok = document.createElement('button');
+      ok.className = 'mini ok'; ok.textContent = '✔️ تأكيد الدفع';
+      ok.onclick = async () => {
+        const { error: e } = await sb.rpc('confirm_purchase', { p_purchase: p.id });
+        if (e) { toast(errAr(e), false); return; }
+        toast('اتأكد ✅ الكود والباسورد بقوا متاحين للمشتري');
+        loadOrders();
+      };
+      const no = document.createElement('button');
+      no.className = 'mini no'; no.textContent = 'إلغاء';
+      no.onclick = async () => {
+        const { error: e } = await sb.rpc('cancel_purchase', { p_purchase: p.id });
+        if (e) { toast(errAr(e), false); return; }
+        loadOrders();
+      };
+      row.append(ok, no);
+    }
+    box.appendChild(row);
+  });
+}
+
+async function loadListings() {
+  const { data: ls, error } = await sb.from('listings').select('*').neq('status', 'removed').order('created_at', { ascending: false });
+  if (error) { toast(errAr(error), false); return; }
+  const { data: pf } = await sb.from('profiles').select('id, display_name');
+  const pmap = {};
+  (pf || []).forEach(p => pmap[p.id] = p.display_name || 'مستخدم');
+
+  const box = document.getElementById('listingRows');
+  box.innerHTML = '';
+  if (!ls || !ls.length) { box.innerHTML = '<div class="empty">لسه مفيش عروض منشورة.</div>'; return; }
+  ls.forEach(l => {
+    const row = document.createElement('div');
+    row.className = 'prow';
+    const tag = l.status === 'active' ? '<span class="ptag actv">معروض</span>'
+      : l.status === 'hidden' ? '<span class="ptag pend">مخفي إدارياً</span>'
+      : '<span class="ptag canc">متوقف من البائع</span>';
+    row.innerHTML = '<div class="grow"><div class="pname"></div><div class="pdet">البائع: ' + (pmap[l.seller_id] || '؟') + ' — ' + timeAr(l.created_at) + '</div></div>' + tag;
+    row.querySelector('.pname').textContent = l.title;
+    const b = document.createElement('button');
+    if (l.status === 'hidden') {
+      b.className = 'mini ok'; b.textContent = 'أظهره تاني';
+      b.onclick = async () => {
+        const { error: e } = await sb.from('listings').update({ status: 'active' }).eq('id', l.id);
+        if (e) { toast(errAr(e), false); return; }
+        loadListings();
+      };
+    } else if (l.status !== 'removed') {
+      b.className = 'mini no'; b.textContent = '🚫 إخفاء';
+      b.onclick = async () => {
+        const { error: e } = await sb.from('listings').update({ status: 'hidden' }).eq('id', l.id);
+        if (e) { toast(errAr(e), false); return; }
+        toast('اتخفى من السوق');
+        loadListings();
+      };
+    }
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+
+async function loadUsers() {
+  const { data: pf, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+  if (error) { toast(errAr(error), false); return; }
+  const box = document.getElementById('userRows');
+  box.innerHTML = '';
+  (pf || []).forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'prow';
+    const planNames = { free: 'المجانية', mid: 'متوسط', pro: 'أقوى' };
+    const tag = p.is_owner ? '<span class="ptag actv">👑 مالك</span>' : '<span class="ptag canc">' + (planNames[p.plan] || p.plan) + '</span>';
+    row.innerHTML = '<div class="grow"><div class="pname"></div><div class="pdet">انضم ' + timeAr(p.created_at) + '</div></div>' + tag;
+    row.querySelector('.pname').textContent = p.display_name || 'مستخدم';
+    box.appendChild(row);
+  });
+}
+
+boot();
+</script>
+</body>
+</html>

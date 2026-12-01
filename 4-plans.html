@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الخطط — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="office.html">مكتبي</a>
+      <a href="manager.html">المدير</a>
+      <a href="plans.html">الخطط</a>
+      <a href="market.html">السوق</a>
+      <a href="sell.html">اعرض موظفك</a>
+      <a href="settings.html">الإعدادات</a>
+    </div>
+    <a class="btn" id="authLink" href="login.html">دخول</a>
+  </nav>
+
+  <section>
+    <h2 class="sec">خطط المدير</h2>
+    <p class="secsub">المدير من عندنا هو اللي بيقود مكتبك، ومستواه على حسب خطتك</p>
+    <div class="grid c3">
+      <div class="card plan">
+        <div class="pname">مجاني</div>
+        <div class="price">٠ <small>جنيه / شهر</small></div>
+        <ul>
+          <li>موظف واحد في المكتب</li>
+          <li>مدير أساسي بيوزع المهام</li>
+          <li>عدد رسايل محدود في اليوم</li>
+          <li>تقرير أسبوعي</li>
+        </ul>
+        <a class="btn ghost" href="office.html">ابدأ مجاناً</a>
+      </div>
+      <div class="card plan featured">
+        <span class="pop">الأكثر مناسبة للبداية</span>
+        <div class="pname">متوسط</div>
+        <div class="price">؟ <small>جنيه / شهر</small></div>
+        <ul>
+          <li>لحد ٥ موظفين</li>
+          <li>مدير أذكى بيتابع ويقترح</li>
+          <li>رسايل أكتر بكتير</li>
+          <li>تقرير يومي</li>
+        </ul>
+        <a class="btn" href="office.html">اختار متوسط</a>
+      </div>
+      <div class="card plan">
+        <div class="pname">أقوى</div>
+        <div class="price">؟ <small>جنيه / شهر</small></div>
+        <ul>
+          <li>موظفين من غير حدود</li>
+          <li>مدير بكامل قوته وأولوية تنفيذ</li>
+          <li>دخول سوق الموظفين</li>
+          <li>تقارير لحظية ومتابعة خاصة</li>
+        </ul>
+        <a class="btn ghost" href="office.html">اختار أقوى</a>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--muted);margin-top:30px;font-size:14px">أسعار الخطط المدفوعة هنحددها مع بعض قبل الإطلاق.</p>
+  </section>
+
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div>
+  </footer>
+</div>
+
+<button class="chat-launcher" onclick="document.getElementById('chatPanel').classList.toggle('open')" aria-label="المساعد">🤖</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="ca">🤖</div>
+    <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
+    <span class="soon-badge">العقل قريباً</span>
+  </div>
+  <div class="chat-body">
+    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
+    <div class="msg user">عايز أعرف إيه الفرق بين الخطط؟</div>
+    <div class="msg bot">لما "العقل" يتوصل هقدر أرد عليك فوراً وأشرحلك كل خطة بالتفصيل. دلوقتي تقدر تشوف صفحة الخطط من المنيو فوق ✨</div>
+  </div>
+  <div class="chat-input">
+    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
+    <button disabled>➤</button>
+  </div>
+</div>
+<script src="config.js"></script>
+<script type="module">import { paintAuthLink } from './db.js'; paintAuthLink();</script>
+</body>
+</html>

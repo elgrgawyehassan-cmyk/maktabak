@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>السوق — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="office.html">مكتبي</a>
+      <a href="manager.html">المدير</a>
+      <a href="plans.html">الخطط</a>
+      <a href="market.html">السوق</a>
+      <a href="sell.html">اعرض موظفك</a>
+      <a href="settings.html">الإعدادات</a>
+    </div>
+    <a class="btn" id="authLink" href="login.html">دخول</a>
+  </nav>
+
+  <section style="padding-bottom:30px">
+    <h2 class="sec">سوق الموظفين</h2>
+    <p class="secsub">أي حد يقدر يبني موظف ذكاء اصطناعي ويعرضه هنا. تشتريه خالص، أو تأجره بالساعة أو اليوم أو الشهر أو السنة.</p>
+    <div class="notice">💳 مفيش دفع إلكتروني لسه: بتعمل طلب شراء، وإدارة المنصة بتأكد الدفع معاك، وبعدها الكود + الباسورد بيظهروا في مشترياتك تحت. عمولة المنصة ١٠٪ بيتحملها البائع من سعره.</div>
+    <div class="grid c3" id="listingsGrid"></div>
+    <div class="empty" id="emptyState" style="display:none">لسه مفيش عروض منشورة. <a href="sell.html">كن أول واحد يعرض موظفه ←</a></div>
+    <div class="empty" id="closedState" style="display:none">🚧 السوق متقفل مؤقتاً من إدارة المنصة — هيرجع قريب.</div>
+    <div class="empty" id="cfgState" style="display:none">⚙️ السوق هيتفعّل أول ما الموقع يتصل بقاعدة البيانات (الخطوات في SETUP.md).</div>
+  </section>
+
+  <section id="mySection" style="display:none;padding-top:10px">
+    <h2 class="sec" style="font-size:24px">🧾 مشترياتي</h2>
+    <p class="secsub">طلباتك وحالتها — الكود والباسورد بيظهروا بعد تأكيد الدفع</p>
+    <div id="myPurchases" style="max-width:760px;margin:0 auto"></div>
+  </section>
+
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div></footer>
+</div>
+
+<button class="chat-launcher" onclick="document.getElementById('chatPanel').classList.toggle('open')" aria-label="المساعد">🤖</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="ca">🤖</div>
+    <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
+    <span class="soon-badge">العقل قريباً</span>
+  </div>
+  <div class="chat-body">
+    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
+    <div class="msg bot">لما "العقل" يتوصل هقدر أرد عليك فوراً. دلوقتي تقدر تشوف صفحة الخطط من المنيو فوق ✨</div>
+  </div>
+  <div class="chat-input">
+    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
+    <button disabled>➤</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="buyModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <h3 id="bmTitle"></h3>
+    <div class="buy-opts" id="bmOpts"></div>
+    <p class="hint" id="bmHint">الطلب بيتسجل، وإدارة المنصة بتأكد الدفع معاك يدوياً لحد ما الدفع الإلكتروني يتبني.</p>
+    <div class="modal-acts" id="bmActs">
+      <button class="btn" id="bmConfirm">أكّد الطلب</button>
+      <button class="btn ghost" onclick="document.getElementById('buyModal').classList.remove('open')">لغاء</button>
+    </div>
+    <div id="bmDone" style="display:none">
+      <p>✅ طلبك اتسجل. هتلاقيه في "مشترياتي" — والكود + الباسورد هيظهروا هناك أول ما إدارة المنصة تؤكد الدفع.</p>
+      <div class="modal-acts"><button class="btn green" onclick="document.getElementById('buyModal').classList.remove('open')">تمام</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { sb, configured, getSession, getProfile, paintAuthLink, getFlags, toAr, errAr, toast } from './db.js';
+
+paintAuthLink();
+const sess = await getSession();
+const me = sess ? await getProfile() : null;
+
+const PERIODS = [['hour', 'بالساعة', 'price_hour'], ['day', 'يومي', 'price_day'], ['month', 'شهري', 'price_month'], ['year', 'سنوي', 'price_year']];
+let profilesMap = {};
+let current = null;
+
+function money(n) { return toAr(Number(n).toLocaleString('en-US').replace(/,/g, '٬')) + ' جنيه'; }
+
+function card(l) {
+  const c = document.createElement('div');
+  c.className = 'card shopitem';
+  const btns = [];
+  if ((l.listing_type === 'sell' || l.listing_type === 'both') && l.price_sell != null) btns.push(['buy', '🛒 اشرِه — ' + money(l.price_sell)]);
+  if (l.listing_type === 'rent' || l.listing_type === 'both') btns.push(['rent', '🔑 أجره']);
+  c.innerHTML =
+    '<div class="icon">🤖</div><h3></h3><div class="who"></div><p></p>'
+    + '<div class="rent" style="flex-direction:column;align-items:stretch;gap:8px"></div>';
+  c.querySelector('h3').textContent = l.title;
+  c.querySelector('.who').textContent = 'من ' + (profilesMap[l.seller_id] || 'بائع');
+  c.querySelector('p').textContent = l.description || '';
+  const box = c.querySelector('.rent');
+  btns.forEach(([kind, label]) => {
+    const b = document.createElement('button');
+    b.className = 'buybtn';
+    b.textContent = label;
+    b.onclick = () => openBuy(l, kind);
+    box.appendChild(b);
+  });
+  return c;
+}
+
+async function loadListings() {
+  if (!configured) { document.getElementById('cfgState').style.display = ''; return; }
+  const flags = await getFlags();
+  if ((flags.market_open ?? 'on') !== 'on') { document.getElementById('closedState').style.display = ''; return; }
+  const { data, error } = await sb.from('listings').select('*').eq('status', 'active').order('created_at', { ascending: false });
+  if (error) { toast(errAr(error), false); return; }
+  if (data && data.length) {
+    const ids = [...new Set(data.map(l => l.seller_id))];
+    const { data: ps } = await sb.from('profiles').select('id, display_name').in('id', ids);
+    (ps || []).forEach(p => profilesMap[p.id] = p.display_name);
+  }
+  const grid = document.getElementById('listingsGrid');
+  if (!data || !data.length) { document.getElementById('emptyState').style.display = ''; return; }
+  data.forEach(l => grid.appendChild(card(l)));
+}
+
+function openBuy(l, kind) {
+  if (!sess) { location.href = 'login.html?next=market.html'; return; }
+  if (me && l.seller_id === sess.user.id) { toast('ده عرضك إنت 😄', false); return; }
+  current = { l, kind, period: null };
+  document.getElementById('bmTitle').textContent = l.title;
+  document.getElementById('bmDone').style.display = 'none';
+  document.getElementById('bmActs').style.display = '';
+  const opts = document.getElementById('bmOpts');
+  opts.innerHTML = '';
+  const addOpt = (label, price, fn) => {
+    const d = document.createElement('div');
+    d.className = 'buy-opt';
+    const s1 = document.createElement('span'); s1.textContent = label;
+    const s2 = document.createElement('span'); s2.className = 'p'; s2.textContent = money(price);
+    d.append(s1, s2);
+    d.onclick = () => { opts.querySelectorAll('.buy-opt').forEach(x => x.classList.remove('sel')); d.classList.add('sel'); fn(); };
+    opts.appendChild(d);
+    return d;
+  };
+  let first = null;
+  if (kind === 'buy') {
+    first = addOpt('شراء نهائي', l.price_sell, () => { current.kind = 'buy'; current.period = null; });
+  } else {
+    PERIODS.forEach(([key, label, col]) => {
+      if (l[col] == null) return;
+      const o = addOpt('إيجار ' + label, l[col], () => { current.kind = 'rent'; current.period = key; });
+      if (!first) first = o;
+    });
+  }
+  if (first) first.click();
+  document.getElementById('buyModal').classList.add('open');
+}
+
+document.getElementById('bmConfirm').onclick = async () => {
+  if (!current) return;
+  const btn = document.getElementById('bmConfirm');
+  btn.disabled = true; btn.textContent = 'لحظة…';
+  const { error } = await sb.rpc('request_purchase', { p_listing: current.l.id, p_kind: current.kind, p_rent_period: current.period });
+  btn.disabled = false; btn.textContent = 'أكّد الطلب';
+  if (error) { toast(errAr(error), false); return; }
+  document.getElementById('bmActs').style.display = 'none';
+  document.getElementById('bmOpts').innerHTML = '';
+  document.getElementById('bmDone').style.display = '';
+  loadMine();
+};
+
+async function loadMine() {
+  if (!sess || !configured) return;
+  const { data, error } = await sb.from('purchases').select('*, listings(title)').eq('buyer_id', sess.user.id).order('created_at', { ascending: false });
+  if (error || !data) return;
+  document.getElementById('mySection').style.display = '';
+  const box = document.getElementById('myPurchases');
+  box.innerHTML = '';
+  data.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'prow';
+    const kindLabel = p.kind === 'buy' ? 'شراء' : 'إيجار ' + ({ hour: 'بالساعة', day: 'يومي', month: 'شهري', year: 'سنوي' }[p.rent_period] || '');
+    const tag = p.status === 'pending_payment' ? '<span class="ptag pend">في انتظار تأكيد الدفع</span>'
+      : p.status === 'active' ? '<span class="ptag actv">مفعّل</span>'
+      : '<span class="ptag canc">ملغي</span>';
+    row.innerHTML = '<div class="grow"><div class="pname"></div><div class="pdet">' + kindLabel + ' — ' + money(p.amount) + '</div></div>' + tag;
+    row.querySelector('.pname').textContent = (p.listings && p.listings.title) || 'عرض';
+    if (p.status === 'active') {
+      const b = document.createElement('button');
+      b.className = 'mini ok'; b.textContent = '🔑 الكود والباسورد';
+      b.onclick = async () => {
+        const { data: c, error: e } = await sb.rpc('get_purchase_credentials', { p_purchase: p.id });
+        if (e || !c || !c.length) { toast('لسه مش متاح', false); return; }
+        const det = row.querySelector('.pdet');
+        det.innerHTML = '';
+        det.append(document.createTextNode('الكود: '));
+        const cb = document.createElement('b'); cb.textContent = c[0].code; det.append(cb);
+        det.append(document.createTextNode(' — الباسورد: '));
+        const pb = document.createElement('b'); pb.textContent = c[0].password; det.append(pb);
+        det.append(document.createTextNode(' — الصقهم في مكتبك في خانة "اشتريت موظف من السوق؟"'));
+      };
+      row.appendChild(b);
+    }
+    if (p.status === 'pending_payment') {
+      const b = document.createElement('button');
+      b.className = 'mini no'; b.textContent = 'إلغاء الطلب';
+      b.onclick = async () => {
+        const { error: e } = await sb.rpc('cancel_purchase', { p_purchase: p.id });
+        if (e) { toast(errAr(e), false); return; }
+        loadMine();
+      };
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+}
+
+loadListings();
+loadMine();
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبي — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="office.html">مكتبي</a>
+      <a href="manager.html">المدير</a>
+      <a href="plans.html">الخطط</a>
+      <a href="market.html">السوق</a>
+      <a href="sell.html">اعرض موظفك</a>
+      <a href="settings.html">الإعدادات</a>
+    </div>
+    <a class="btn ghost" id="authLink" href="login.html">دخول</a>
+  </nav>
+
+  <div class="office-head">
+    <h1 id="officeName">🏢 مكتبي</h1>
+    <span class="badge owner" id="ownerBadge" style="display:none">👑 حساب المالك</span>
+  </div>
+
+  <div class="ownerbar" id="ownerBar" style="display:none">
+    <span class="lbl">وضع المالك — جرّب المكتب بأي خطة:</span>
+    <div class="pills">
+      <button class="pill active" data-plan="free">مجاني</button>
+      <button class="pill" data-plan="mid">متوسط</button>
+      <button class="pill" data-plan="pro">أقوى</button>
+    </div>
+    <span class="badge free" id="planBadge">الخطة المجانية</span>
+    <span class="limits" id="planLimits">موظف واحد + رسايل محدودة</span>
+  </div>
+
+  <div class="redeem" id="redeemBar" style="display:none">
+    <span class="lbl">🎫 اشتريت موظف من السوق؟</span>
+    <input id="redeemInput" placeholder="كود الموظف… مثال: d8r2w7p">
+    <input id="redeemPass" class="pass" type="password" placeholder="الباسورد">
+    <button id="redeemBtn">أضفه لمكتبي فوراً</button>
+    <span class="hint">الكود والباسورد اللي بيظهروا في مشترياتك بعد تأكيد الدفع</span>
+  </div>
+
+  <div class="notice">🧠 عقل الموظفين لسه متوصلش — مكانه جاهز في <a href="settings.html" style="color:inherit;text-decoration:underline">الإعدادات</a>، وهنبنيه مع بعض. المكتب والموظفين والسجل بيتحفظوا فعلاً، وسلوك الموظف بيتحكم فيه العقل لما يتبني.</div>
+
+  <div class="manager"><div class="manager-in">
+    <div class="avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">م</div>
+    <div class="info">
+      <h3>محمد — مدير المكتب <span class="badge mid" style="font-size:11px">من عندنا</span></h3>
+      <p>بيوزع المهام على الموظفين، بيتابع التنفيذ، وبيبلغك بأي حاجة محتاجة قرار منك. مستوى المدير بيتطور مع خطتك.</p>
+    </div>
+    <span class="status on"><span class="dot"></span>شغال</span>
+  </div></div>
+
+  <div class="add-form" id="noOffice" style="display:none">
+    <b>🏢 افتح مكتبك الأول</b>
+    <div class="row">
+      <input id="officeInput" placeholder="اسم المكتب… مثال: متجر TOP ZERO">
+      <button class="btn green" id="createOfficeBtn" style="padding:10px 22px">افتح المكتب</button>
+    </div>
+  </div>
+
+  <div id="officeBody" style="display:none">
+    <div class="add-form" id="addForm" style="display:none">
+      <b>➕ وظّف موظف جديد</b>
+      <div style="color:var(--muted);font-size:12.5px;margin-top:4px">الاسم الافتراضي = الوظيفة، وتقدر تغيّره بـ ✏️ في أي وقت. (العقل لسه مش متوصل — الموظف بيتسجل ببياناته لحد ما يشتغل فعلياً)</div>
+      <div class="row">
+        <input id="empJob" placeholder="الوظيفة… مثال: خدمة العملاء">
+        <input id="empName" placeholder="الاسم (اختياري — الافتراضي = الوظيفة)">
+        <button class="btn green" id="addEmpBtn" style="padding:10px 22px">وظّفه</button>
+      </div>
+    </div>
+
+    <div class="desks" id="desks">
+      <div class="desk add" id="addDesk"><b>➕ وظّف موظف جديد<small>الاسم الافتراضي = الوظيفة (زي "موظف خدمة العملاء")، وتقدر تغيّره بـ ✏️ في أي وقت</small></b></div>
+    </div>
+
+    <h2 class="log-title">📜 سجل المكافآت والجزاءات</h2>
+    <div class="notice" style="margin-top:0">🧠 السجل <b>بيحفظ فعلاً</b> في حسابك. لما "العقل" يتوصل، كل مكافأة أو تنبيه هتتحول لتعليمات بتأثر في سلوك الموظف وأداه.</div>
+    <div class="log" id="logList"></div>
+  </div>
+
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div></footer>
+</div>
+
+<button class="chat-launcher" onclick="document.getElementById('chatPanel').classList.toggle('open')" aria-label="المساعد">🤖</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="ca">🤖</div>
+    <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
+    <span class="soon-badge">العقل قريباً</span>
+  </div>
+  <div class="chat-body">
+    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
+    <div class="msg bot">لما "العقل" يتوصل هقدر أرد عليك فوراً. دلوقتي تقدر تشوف صفحة الخطط من المنيو فوق ✨</div>
+  </div>
+  <div class="chat-input">
+    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
+    <button disabled>➤</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { sb, requireAuth, getProfile, paintAuthLink, toAr, timeAr, errAr, toast } from './db.js';
+
+paintAuthLink();
+const sess = await requireAuth('office.html');
+if (!sess) throw new Error('redirect');
+
+const me = await getProfile();
+let office = null;
+
+// وضع المالك
+if (me && me.is_owner) {
+  document.getElementById('ownerBadge').style.display = '';
+  document.getElementById('ownerBar').style.display = '';
+  const PLANS = { free: ['الخطة المجانية', 'badge free', 'موظف واحد + رسايل محدودة'], mid: ['خطة متوسط', 'badge mid', 'لحد ٥ موظفين + رسايل أكتر'], pro: ['خطة أقوى', 'badge pro', 'موظفين بلا حدود + كل المميزات'] };
+  document.querySelectorAll('.ownerbar .pill').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.ownerbar .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const p = PLANS[b.dataset.plan], bd = document.getElementById('planBadge');
+    bd.textContent = p[0]; bd.className = p[1];
+    document.getElementById('planLimits').textContent = p[2];
+  });
+} else {
+  const planNames = { free: 'الخطة المجانية', mid: 'خطة متوسط', pro: 'خطة أقوى' };
+  const bd = document.createElement('span');
+  bd.className = 'badge free';
+  bd.textContent = planNames[(me && me.plan) || 'free'] || 'الخطة المجانية';
+  document.getElementById('officeName').after(bd);
+}
+
+const moodOf = s => s >= 90 ? '😄' : s >= 75 ? '🙂' : s >= 60 ? '😐' : '😟';
+const badgeOf = s => s >= 90 ? ['⭐ نجمة المكتب', 'emp-badge star'] : s >= 75 ? ['👍 أداء كويس', 'emp-badge good'] : ['👀 محتاج تحسين', 'emp-badge watch'];
+const COLORS = ['#e5649c', '#22c8a5', '#f2b544', '#8b6ff0', '#22d3ee', '#ec4899'];
+
+function empCard(e) {
+  const pct = Math.max(0, Math.min(100, e.score));
+  const b = badgeOf(pct);
+  const d = document.createElement('div');
+  d.className = 'desk';
+  d.dataset.id = e.id;
+  d.dataset.name = e.name;
+  const srcTag = e.source === 'market' ? ' <span class="demo-tag" style="margin:0">من السوق</span>' : '';
+  d.innerHTML =
+    '<div class="avatar" style="background:' + COLORS[e.name.length % COLORS.length] + '">' + (e.name || '؟')[0] + '</div>'
+    + '<div class="info"><h3><span class="emp-name"></span><button class="rename" title="غيّر الاسم">✏️</button> <span class="status on"><span class="dot"></span>متاح</span>' + srcTag + '</h3>'
+    + '<div class="role"></div>'
+    + '<div class="task">جاهز يستلم أول مهمة من المدير لما العقل يتوصل</div>'
+    + '<div class="perf"><span class="score">' + toAr(pct) + '٪</span><div class="pbar"><i style="width:' + pct + '%"></i></div><span class="mood">' + moodOf(pct) + '</span><span class="' + b[1] + '">' + b[0] + '</span></div>'
+    + '<div class="acts"><button class="act reward">🎁 مكافأة</button><button class="act warn">⚠️ تنبيه</button></div></div>';
+  d.querySelector('.emp-name').textContent = e.name;
+  d.querySelector('.role').textContent = e.job_title || e.name;
+  d.querySelector('.rename').onclick = () => renameEmp(d);
+  d.querySelector('.act.reward').onclick = () => act(d, 1);
+  d.querySelector('.act.warn').onclick = () => act(d, -1);
+  return d;
+}
+
+async function loadEmployees() {
+  const { data, error } = await sb.from('employees').select('*').eq('office_id', office.id).order('created_at');
+  if (error) { toast(errAr(error), false); return; }
+  document.querySelectorAll('#desks .desk:not(.add)').forEach(x => x.remove());
+  const add = document.getElementById('addDesk');
+  (data || []).forEach(e => document.getElementById('desks').insertBefore(empCard(e), add));
+}
+
+async function loadLog() {
+  const { data, error } = await sb.from('reward_events')
+    .select('kind, points, note, created_at, employees!inner(name, office_id)')
+    .eq('employees.office_id', office.id)
+    .order('created_at', { ascending: false }).limit(30);
+  if (error) return;
+  const list = document.getElementById('logList');
+  list.innerHTML = '';
+  (data || []).forEach(r => list.appendChild(logRow(r.kind, r.employees.name, r.note, r.created_at)));
+}
+
+function logRow(kind, name, note, ts) {
+  const row = document.createElement('div');
+  row.className = 'log-row ' + (kind === 'reward' ? 'reward' : 'warn');
+  const lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = kind === 'reward' ? '🎁' : '⚠️';
+  const info = document.createElement('div'); info.className = 'linfo';
+  const bb = document.createElement('b'); bb.textContent = (kind === 'reward' ? 'مكافأة ل' : 'تنبيه ل') + name;
+  const ss = document.createElement('span'); ss.textContent = note || (kind === 'reward' ? 'مكافأة على الأداء' : 'تنبيه بالأداء');
+  const tm = document.createElement('time'); tm.textContent = timeAr(ts);
+  info.append(bb, ss); row.append(lt, info, tm);
+  return row;
+}
+
+async function act(desk, dir) {
+  const id = desk.dataset.id, name = desk.dataset.name;
+  const { data, error } = await sb.rpc('apply_reward', { p_employee: id, p_kind: dir > 0 ? 'reward' : 'penalty', p_points: 5 });
+  if (error) { toast(errAr(error), false); return; }
+  const pct = Math.max(0, Math.min(100, data));
+  const bar = desk.querySelector('.pbar i');
+  bar.style.width = pct + '%';
+  desk.querySelector('.score').textContent = toAr(pct) + '٪';
+  desk.querySelector('.mood').textContent = moodOf(pct);
+  const b = badgeOf(pct), bdg = desk.querySelector('.emp-badge');
+  bdg.textContent = b[0]; bdg.className = b[1];
+  document.getElementById('logList').prepend(logRow(dir > 0 ? 'reward' : 'penalty', name, null, new Date().toISOString()));
+}
+
+async function renameEmp(desk) {
+  const h3 = desk.querySelector('h3'), span = h3.querySelector('.emp-name'), btn = h3.querySelector('.rename');
+  const roleFirst = desk.querySelector('.role').textContent.split('—')[0].trim();
+  const input = document.createElement('input');
+  input.className = 'name-input'; input.value = span.textContent.trim();
+  input.placeholder = 'موظف ' + roleFirst;
+  span.replaceWith(input); btn.style.display = 'none';
+  input.focus(); input.select();
+  input.onkeydown = e => { if (e.key === 'Enter') input.blur(); };
+  input.onblur = async () => {
+    const v = input.value.trim() || input.placeholder;
+    const { error } = await sb.from('employees').update({ name: v }).eq('id', desk.dataset.id);
+    if (error) toast(errAr(error), false);
+    span.textContent = v; desk.dataset.name = v;
+    input.replaceWith(span); btn.style.display = '';
+  };
+}
+
+// فتح/إنشاء المكتب
+async function boot() {
+  const { data, error } = await sb.from('offices').select('*').eq('owner_id', sess.user.id).order('created_at').limit(1);
+  if (error) { toast(errAr(error), false); return; }
+  office = (data && data[0]) || null;
+  if (!office) {
+    document.getElementById('noOffice').style.display = '';
+    return;
+  }
+  showOffice();
+}
+
+function showOffice() {
+  document.getElementById('noOffice').style.display = 'none';
+  document.getElementById('officeBody').style.display = '';
+  document.getElementById('redeemBar').style.display = '';
+  document.getElementById('officeName').textContent = '🏢 ' + office.name;
+  loadEmployees();
+  loadLog();
+}
+
+document.getElementById('createOfficeBtn').onclick = async () => {
+  const name = document.getElementById('officeInput').value.trim() || 'مكتبي';
+  const { data, error } = await sb.from('offices').insert({ owner_id: sess.user.id, name }).select().single();
+  if (error) { toast(errAr(error), false); return; }
+  office = data;
+  toast('مبروك! مكتبك اتفتح 🎉');
+  showOffice();
+};
+
+document.getElementById('addDesk').onclick = () => {
+  const f = document.getElementById('addForm');
+  f.style.display = f.style.display === 'none' ? '' : 'none';
+};
+
+document.getElementById('addEmpBtn').onclick = async () => {
+  const job = document.getElementById('empJob').value.trim();
+  if (!job) { toast('اكتب وظيفة الموظف الأول', false); return; }
+  const name = document.getElementById('empName').value.trim() || job;
+  const { error } = await sb.from('employees').insert({ office_id: office.id, name, job_title: job, source: 'built', score: 100 });
+  if (error) { toast(errAr(error), false); return; }
+  document.getElementById('empJob').value = ''; document.getElementById('empName').value = '';
+  document.getElementById('addForm').style.display = 'none';
+  toast('اتوظّف ' + name + ' ✅');
+  loadEmployees();
+};
+
+document.getElementById('redeemBtn').onclick = async () => {
+  const inp = document.getElementById('redeemInput'), pw = document.getElementById('redeemPass');
+  if (!inp.value.trim() || !pw.value.trim()) {
+    inp.classList.toggle('err', !inp.value.trim());
+    pw.classList.toggle('err', !pw.value.trim());
+    setTimeout(() => { inp.classList.remove('err'); pw.classList.remove('err'); }, 1600);
+    return;
+  }
+  const { error } = await sb.rpc('redeem_employee', { p_code: inp.value.trim(), p_password: pw.value.trim(), p_office: office.id });
+  if (error) { toast(errAr(error), false); return; }
+  inp.value = ''; pw.value = '';
+  toast('الموظف وصل مكتبك 🎉');
+  loadEmployees();
+};
+
+boot();
+</script>
+</body>
+</html>

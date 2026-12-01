@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإعدادات — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="office.html">مكتبي</a>
+      <a href="manager.html">المدير</a>
+      <a href="plans.html">الخطط</a>
+      <a href="market.html">السوق</a>
+      <a href="sell.html">اعرض موظفك</a>
+      <a href="settings.html">الإعدادات</a>
+    </div>
+    <a class="btn ghost" id="authLink" href="login.html">دخول</a>
+  </nav>
+
+  <div class="acct" style="margin-top:30px">
+    <h3>👤 حسابك</h3>
+    <div class="row">
+      <input id="nameInput" style="flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--text);font-family:inherit" placeholder="اسمك">
+      <button class="btn ghost" id="saveName" style="padding:9px 20px">احفظ الاسم</button>
+      <button class="mini no" id="signOut" style="padding:9px 18px;border-radius:10px">تسجيل الخروج</button>
+    </div>
+    <div style="color:var(--muted);font-size:12.5px;margin-top:10px" id="acctInfo"></div>
+  </div>
+
+  <div class="brain owner-card" id="ownerCard" style="display:none">
+    <div class="icon">👑</div>
+    <h2>حساب المالك</h2>
+    <p style="color:var(--muted);margin-top:8px">حسابك أنت (حسن). كل الخطط والمميزات مفتوحة مجاناً ومن غير حدود: موظفين بلا سقف، رسايل من غير عداد، دخول السوق من أول يوم، وتجربة أي خطة بضغطة عشان تشوف كل حاجة بنفسك.</p>
+    <span class="badge owner" style="margin-top:14px">👑 مفتوح بالكامل — ببلاش</span>
+    <div style="margin-top:18px"><a class="btn" href="admin.html">👑 افتح لوحة التحكم</a></div>
+  </div>
+
+  <div class="brain">
+    <div class="icon">🧠</div>
+    <h2>عقل الموظفين</h2>
+    <p style="color:var(--muted);margin-top:8px">المكان ده فاضي بالعمد. هنا هنوصل "العقل" اللي بيخلي الموظفين يفكروا ويردوا، وهنبنيه مع بعض خطوة بخطوة.</p>
+    <div class="field">مفتاح الربط (API Key) — هيتفعّل لما العقل يتبني</div>
+    <span class="badge off">غير متصل بعد</span>
+    <div style="margin-top:26px;color:var(--muted);font-size:13.5px">
+      لحد ما العقل يجهز: المكاتب والموظفين والسوق والسجلات كلها شغالة وبتتحفظ فعلاً في حسابك.
+    </div>
+  </div>
+
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div></footer>
+</div>
+
+<button class="chat-launcher" onclick="document.getElementById('chatPanel').classList.toggle('open')" aria-label="المساعد">🤖</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="ca">🤖</div>
+    <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
+    <span class="soon-badge">العقل قريباً</span>
+  </div>
+  <div class="chat-body">
+    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
+    <div class="msg bot">لما "العقل" يتوصل هقدر أرد عليك فوراً. دلوقتي تقدر تشوف صفحة الخطط من المنيو فوق ✨</div>
+  </div>
+  <div class="chat-input">
+    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
+    <button disabled>➤</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { sb, requireAuth, getProfile, paintAuthLink, errAr, toast } from './db.js';
+
+paintAuthLink();
+const sess = await requireAuth('settings.html');
+if (!sess) throw new Error('redirect');
+
+const me = await getProfile();
+const nameInput = document.getElementById('nameInput');
+nameInput.value = (me && me.display_name) || '';
+document.getElementById('acctInfo').textContent = sess.user.email + ' — الخطة: ' + ({ free: 'المجانية', mid: 'متوسط', pro: 'أقوى' }[(me && me.plan) || 'free']);
+
+document.getElementById('saveName').onclick = async () => {
+  const { error } = await sb.rpc('update_display_name', { p_name: nameInput.value });
+  if (error) { toast(errAr(error), false); return; }
+  toast('اتحفظ ✅');
+  paintAuthLink();
+};
+
+document.getElementById('signOut').onclick = async () => {
+  await sb.auth.signOut();
+  location.href = 'index.html';
+};
+
+if (me && me.is_owner) document.getElementById('ownerCard').style.display = '';
+</script>
+</body>
+</html>
