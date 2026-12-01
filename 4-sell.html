@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اعرض موظفك — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="office.html">مكتبي</a>
+      <a href="manager.html">المدير</a>
+      <a href="plans.html">الخطط</a>
+      <a href="market.html">السوق</a>
+      <a href="sell.html">اعرض موظفك</a>
+      <a href="settings.html">الإعدادات</a>
+    </div>
+    <a class="btn ghost" id="authLink" href="login.html">دخول</a>
+  </nav>
+
+  <div class="office-head">
+    <h1>💼 اعرض موظفك في السوق</h1>
+    <span class="badge pro">للبائعين</span>
+  </div>
+
+  <div class="notice">💰 عمولة المنصة ١٠٪ من كل عملية بيتحملها البائع، والصافي بيتحسب لايف تحت. العرض بينزل فعلاً ويظهر في السوق فور نشره، وتقدر تستخدم موظفك في مكتبك ببلاش من قائمة "عروضي" تحت. مفيش دفع إلكتروني لسه — إدارة المنصة بتأكد كل عملية يدوياً.</div>
+
+  <div class="sell-grid">
+    <div class="sell-form">
+      <h3>بيانات الموظف</h3>
+      <div class="pills" id="platformWrap" style="display:none;margin-bottom:12px"><button type="button" class="pill" id="platformPill">🏢 عرض رسمي من المنصة — بدون عمولة</button></div>
+      <label>اسم الموظف</label>
+      <input type="text" id="f-title" placeholder="مثال: موظف متابعة الدليفري">
+      <label>بيعمل إيه؟</label>
+      <textarea rows="3" id="f-desc" placeholder="وصف قصير يقنع المشتري: الموظف بيعمل إيه ولمن ينفع"></textarea>
+
+      <label>ملفات الموظف</label>
+      <label class="upload" id="uploadBox">
+        <input type="file" id="f-files" multiple>
+        <span class="ui">📁 ارفع ملفات الكود أو الإعدادات</span>
+        <small>ZIP، ملفات كود، أو ملفات إعداد — بتتخزن خاصة، محدش يوصلها غيرك</small>
+        <div class="names" id="fileNames"></div>
+      </label>
+      <label>أو الصق التعليمات / البرومبت / الإعدادات</label>
+      <textarea rows="3" id="f-prompt" placeholder="مثال: أنت موظف متابعة دليفري، بترد على العميل بأسلوب ودود وبتطمنه على الأوردر بتاعه..."></textarea>
+      <div class="lock-note">
+        <span class="lk">🔒</span>
+        <div>المشتري <b>مش بيشوف الكود ولا التعليمات أبداً</b> — بيوصله كود + باسورد بس، والموظف بيشتغل من عندنا.
+        <small>الملفات والتعليمات بتتحفظ خاصة في قاعدة البيانات فعلاً. تشغيلها الفعلي بيستنى "العقل" لما يتبني.</small></div>
+      </div>
+
+      <label>نوع العرض</label>
+      <div class="pills" id="typePills" style="margin-bottom:6px">
+        <button class="pill" data-type="sell" onclick="setType(this)">بيع فقط</button>
+        <button class="pill" data-type="rent" onclick="setType(this)">تأجير فقط</button>
+        <button class="pill active" data-type="both" onclick="setType(this)">بيع + تأجير</button>
+      </div>
+
+      <div id="sec-sell">
+        <label>سعر البيع (جنيه)</label>
+        <input type="text" id="price-sell" placeholder="مثال: ٥٠٠" oninput="calc()">
+      </div>
+
+      <div id="sec-rent">
+        <label>أسعار التأجير (جنيه) — املى اللي يناسبك</label>
+        <div class="rent-fields">
+          <div><span>بالساعة</span><input type="text" id="price-hour" placeholder="—" oninput="calc()"></div>
+          <div><span>يومي</span><input type="text" id="price-day" placeholder="—" oninput="calc()"></div>
+          <div><span>شهري</span><input type="text" id="price-month" placeholder="—" oninput="calc()"></div>
+          <div><span>سنوي</span><input type="text" id="price-year" placeholder="—" oninput="calc()"></div>
+        </div>
+      </div>
+
+      <button class="btn" id="publishBtn" style="width:100%;margin-top:18px">اعرضه في السوق</button>
+      <div class="sell-note">العرض بيظهر في السوق فور نشره، وتقدر توقفه من "عروضي" تحت.</div>
+    </div>
+
+    <div class="sell-calc">
+      <h3>💰 حسابتك من كل عملية</h3>
+      <div id="calcRows"></div>
+      <div class="sell-note">مفيش خصم منك غير عمولة الـ١٠٪، ومفيش رسوم عرض. كل صافي بيتحدث تلقائياً مع كل سعر تكتبه.</div>
+      <div class="calc-how">
+        <h4>بيحصل إيه لما حد يشتري أو يأجر؟</h4>
+        <ol>
+          <li>المشتري بيعمل طلب، وإدارة المنصة بتأكد الدفع معاه يدوياً لحد ما الدفع الإلكتروني يتبني.</li>
+          <li>بعد التأكيد بيوصله كود + باسورد يضيف بيهم الموظف لمكتبه.</li>
+          <li>العمولة ١٠٪ والصافي بيتسجلوا في حساب العملية.</li>
+          <li>في التأجير: الموظف بيفضل في مكتب المستأجر لحد ما المدة تخلص.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <section style="padding-top:10px" id="mineSection">
+    <h2 class="sec" style="font-size:24px">📦 عروضي</h2>
+    <div id="myListings" style="max-width:760px;margin:0 auto"></div>
+  </section>
+
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div></footer>
+</div>
+
+<button class="chat-launcher" onclick="document.getElementById('chatPanel').classList.toggle('open')" aria-label="المساعد">🤖</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="ca">🤖</div>
+    <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
+    <span class="soon-badge">العقل قريباً</span>
+  </div>
+  <div class="chat-body">
+    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
+    <div class="msg bot">لما "العقل" يتوصل هقدر أرد عليك فوراً. دلوقتي تقدر تشوف صفحة الخطط من المنيو فوق ✨</div>
+  </div>
+  <div class="chat-input">
+    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
+    <button disabled>➤</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { sb, requireAuth, paintAuthLink, getProfile, getFlags, toAr, parseNum, errAr, toast } from './db.js';
+
+paintAuthLink();
+const sess = await requireAuth('sell.html');
+if (!sess) throw new Error('redirect');
+const me = await getProfile();
+
+// وضع المالك: نشر عرض رسمي باسم المنصة بدون عمولة
+let platformMode = false;
+if (me && me.is_owner) {
+  document.getElementById('platformWrap').style.display = '';
+  document.getElementById('platformPill').onclick = () => {
+    platformMode = !platformMode;
+    document.getElementById('platformPill').classList.toggle('active', platformMode);
+    calc();
+  };
+}
+
+const OPTS = [['sell', 'price-sell', 'بيع نهائي'], ['hour', 'price-hour', 'إيجار بالساعة'], ['day', 'price-day', 'إيجار يومي'], ['month', 'price-month', 'إيجار شهري'], ['year', 'price-year', 'إيجار سنوي']];
+
+window.setType = btn => {
+  document.querySelectorAll('#typePills .pill').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+  const t = btn.dataset.type;
+  document.getElementById('sec-sell').style.display = (t === 'rent') ? 'none' : '';
+  document.getElementById('sec-rent').style.display = (t === 'sell') ? 'none' : '';
+  calc();
+};
+
+window.calc = () => {
+  const t = document.querySelector('#typePills .pill.active').dataset.type;
+  const rows = document.getElementById('calcRows');
+  rows.innerHTML = '';
+  let any = false;
+  OPTS.forEach(([key, id, label]) => {
+    if (key === 'sell' && t === 'rent') return;
+    if (key !== 'sell' && t === 'sell') return;
+    const v = document.getElementById(id).value.trim(), p = parseNum(v);
+    if (!p) return;
+    any = true;
+    const div = document.createElement('div');
+    div.innerHTML = '<div class="calc-row"><span>' + label + '</span><b>' + v + ' جنيه</b></div>'
+      + (platformMode
+        ? '<div class="calc-row comm"><span>عمولة المنصة</span><b>بدون عمولة — عرض رسمي 🏢</b></div>'
+          + '<div class="calc-row net"><span>صافيك</span><b>' + toAr(Math.round(p)) + ' جنيه</b></div>'
+        : '<div class="calc-row comm"><span>عمولة المنصة (١٠٪)</span><b>' + toAr(Math.round(p * 0.1)) + ' جنيه</b></div>'
+          + '<div class="calc-row net"><span>صافيك</span><b>' + toAr(Math.round(p * 0.9)) + ' جنيه</b></div>')
+      + '<div class="calc-divider"></div>';
+    rows.appendChild(div);
+  });
+  if (!any) rows.innerHTML = '<div class="sell-note">اكتب سعر عشان تشوف العمولة والصافي.</div>';
+};
+
+document.getElementById('f-files').onchange = e => {
+  const names = [...e.target.files].map(f => f.name).join('، ');
+  document.getElementById('fileNames').textContent = names ? 'هيترفع: ' + names : '';
+};
+
+document.getElementById('publishBtn').onclick = async () => {
+  const title = document.getElementById('f-title').value.trim();
+  const desc = document.getElementById('f-desc').value.trim();
+  const prompt = document.getElementById('f-prompt').value.trim();
+  const type = document.querySelector('#typePills .pill.active').dataset.type;
+  const prices = {
+    price_sell: type === 'rent' ? null : parseNum(document.getElementById('price-sell').value) || null,
+    price_hour: type === 'sell' ? null : parseNum(document.getElementById('price-hour').value) || null,
+    price_day: type === 'sell' ? null : parseNum(document.getElementById('price-day').value) || null,
+    price_month: type === 'sell' ? null : parseNum(document.getElementById('price-month').value) || null,
+    price_year: type === 'sell' ? null : parseNum(document.getElementById('price-year').value) || null
+  };
+  if (!title) { toast('اكتب اسم الموظف', false); return; }
+  if (!Object.values(prices).some(v => v)) { toast('اكتب سعر واحد على الأقل', false); return; }
+
+  const btn = document.getElementById('publishBtn');
+  btn.disabled = true; btn.textContent = 'بينشر…';
+  try {
+    const { data: l, error } = await sb.from('listings')
+      .insert({ seller_id: sess.user.id, title, description: desc || null, listing_type: type, is_platform: platformMode, ...prices })
+      .select().single();
+    if (error) throw error;
+
+    if (prompt) {
+      const { error: e2 } = await sb.from('listing_secrets').insert({ listing_id: l.id, prompt_text: prompt });
+      if (e2) throw e2;
+    }
+
+    const files = [...document.getElementById('f-files').files];
+    for (const f of files) {
+      const path = sess.user.id + '/' + l.id + '/' + f.name;
+      const { error: e3 } = await sb.storage.from('listing-files').upload(path, f);
+      if (e3) throw e3;
+    }
+
+    toast('اتنشر في السوق 🎉');
+    ['f-title', 'f-desc', 'f-prompt', 'price-sell', 'price-hour', 'price-day', 'price-month', 'price-year'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fileNames').textContent = '';
+    calc();
+    loadMine();
+  } catch (e) {
+    toast(errAr(e), false);
+  }
+  btn.disabled = false; btn.textContent = 'اعرضه في السوق';
+};
+
+async function loadMine() {
+  const { data, error } = await sb.from('listings').select('*').eq('seller_id', sess.user.id).neq('status', 'removed').order('created_at', { ascending: false });
+  if (error) return;
+  const box = document.getElementById('myListings');
+  box.innerHTML = '';
+  if (!data || !data.length) {
+    box.innerHTML = '<div class="empty">لسه معندكش عروض — اعرض أول موظف من الفورم فوق ☝️</div>';
+    return;
+  }
+  data.forEach(l => {
+    const row = document.createElement('div');
+    row.className = 'prow';
+    const parts = [];
+    if (l.price_sell != null) parts.push('بيع ' + toAr(l.price_sell) + ' ج');
+    if (l.price_hour != null) parts.push('ساعة ' + toAr(l.price_hour) + ' ج');
+    if (l.price_day != null) parts.push('يوم ' + toAr(l.price_day) + ' ج');
+    if (l.price_month != null) parts.push('شهر ' + toAr(l.price_month) + ' ج');
+    if (l.price_year != null) parts.push('سنة ' + toAr(l.price_year) + ' ج');
+    const tag = l.status === 'active' ? '<span class="ptag actv">معروض</span>' : '<span class="ptag canc">متوقف</span>';
+    row.innerHTML = '<div class="grow"><div class="pname"></div><div class="pdet">' + parts.join(' · ') + '</div></div>' + tag;
+    row.querySelector('.pname').textContent = (l.is_platform ? '🏢 ' : '') + l.title;
+    const useBtn = document.createElement('button');
+    useBtn.className = 'mini ok';
+    useBtn.textContent = '🏢 استخدمه في مكتبي';
+    useBtn.onclick = async () => {
+      const { data: offs } = await sb.from('offices').select('id').eq('owner_id', sess.user.id).limit(1);
+      if (!offs || !offs.length) { toast('افتح مكتبك الأول من صفحة "مكتبي" وبعدين ارجع هنا', false); return; }
+      const { error: e4 } = await sb.rpc('use_own_listing', { p_listing: l.id, p_office: offs[0].id });
+      if (e4) { toast(errAr(e4), false); return; }
+      toast('الموظف اشتغل في مكتبك 🎉 شوفه في صفحة "مكتبي"');
+    };
+    row.appendChild(useBtn);
+    const b = document.createElement('button');
+    b.className = 'mini';
+    b.textContent = l.status === 'active' ? 'أوقفه' : 'ارجّعه';
+    b.onclick = async () => {
+      const { error: e } = await sb.from('listings').update({ status: l.status === 'active' ? 'paused' : 'active' }).eq('id', l.id);
+      if (e) { toast(errAr(e), false); return; }
+      loadMine();
+    };
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+
+setType(document.querySelector('#typePills .pill.active'));
+loadMine();
+
+// مفتاح المنصة: لو الإدارة وقّفت استقبال عروض جديدة
+const flags = await getFlags();
+if ((flags.sell_open ?? 'on') !== 'on') {
+  const btn = document.getElementById('publishBtn');
+  btn.disabled = true;
+  btn.textContent = '⏸️ استقبال العروض الجديدة متوقف مؤقتاً من الإدارة';
+}
+</script>
+</body>
+</html>
