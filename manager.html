@@ -23,85 +23,172 @@
     <a class="btn ghost" id="authLink" href="login.html">دخول</a>
   </nav>
 
-  <div class="office-head">
-    <h1>🎯 كلم المدير</h1>
-    <span class="badge mid">محمد — مدير المكتب</span>
+  <div class="emphead card">
+    <div class="avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">م</div>
+    <div class="info">
+      <h3>محمد — مدير المكتب <span class="badge mid" style="font-size:11px">من عندنا</span></h3>
+      <p>عارف كل مهارات فريقك وبيقدر يعمل شغلهم. لو موظف غاب، بيغطي مكانه بنفس مهاراته لحد ما يرجع.</p>
+    </div>
+    <span class="status on"><span class="dot"></span>شغال</span>
   </div>
 
-  <div class="notice">🧠 دي واجهة المحادثة مع المدير بشكلها النهائي. الفهم والتنفيذ الحقيقي بيحتاجوا "العقل"، ولسه متوصلش — اللي تحته مثال لشكل الشغل لما يتصل.</div>
+  <div class="notice">🧠 المدير بيرد فعلاً: تقرير الفريق والطلبات من قاعدة البيانات مباشرة، وأي مهارة من مهارات الموظفين يقدر ينفذها بنفسه. الأسئلة العامة ليها عقل مجاني تجريبي (محدود ومش مضمون).</div>
 
-  <div class="mgr-grid">
-    <!-- المحادثة -->
-    <div class="mgr-chat">
-      <div class="mgr-chat-head">
-        <div class="avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);width:46px;height:46px;font-size:19px">م</div>
-        <div>
-          <h3>محمد — مدير المكتب</h3>
-          <div class="sub">قوله عايز إيه بالظبط، وهو يوزع الشغل على الموظفين ويتابعهم</div>
-        </div>
-        <span class="badge off mgr-badge">العقل: غير متصل</span>
+  <div class="empgrid">
+    <div class="chatbox card">
+      <div class="chatlog" id="chatLog"></div>
+      <div class="chat-input">
+        <input type="text" id="msgInput" placeholder="اسأل المدير عن الفريق أو الطلبات…" autocomplete="off">
+        <button id="sendBtn" class="sendbtn">➤</button>
       </div>
-      <div class="mgr-body">
-        <div class="demo-tag">مثال توضيحي لشكل المحادثة</div>
-        <div class="msg user">عايز موظف يرد على رسايل الواتساب ويأكد الطلبات الجديدة</div>
-        <div class="msg bot">تمام يا حسن 👌 هكلّف <b>سارة</b> بالرد على رسايل واتساب، و<b>كريم</b> بتأكيد الطلبات الجديدة. هتابعهم وأبلغك أول بأول.</div>
-        <div class="msg bot">✅ كريم بدأ تأكيد الطلبات — خلص ٥ من ٧.<br>⏳ سارة بترد على الرسايل دلوقتي.</div>
-      </div>
-      <div class="mgr-input">
-        <input type="text" placeholder="اكتب طلبك للمدير… (هيتفعّل لما العقل يتوصل)" disabled>
-        <button disabled>➤</button>
-      </div>
+      <div class="chips" id="chips"></div>
     </div>
 
-    <!-- لوحة المهام -->
-    <div class="mgr-tasks">
-      <h3>📋 مهام شغالة <span class="demo-tag" style="display:inline-block;margin:0 8px 0 0">مثال</span></h3>
-      <div class="task-row">
-        <div class="avatar" style="background:#e5649c;width:38px;height:38px;font-size:15px">س</div>
-        <div class="tinfo"><b>الرد على رسايل واتساب</b><span>سارة — خدمة العملاء</span></div>
-        <span class="tstatus doing">قيد التنفيذ</span>
+    <div class="side" id="teamSide" style="display:none">
+      <div class="card">
+        <h4>👥 الفريق (<span id="teamCount">0</span>)</h4>
+        <div id="teamList" class="kblist"></div>
       </div>
-      <div class="task-row">
-        <div class="avatar" style="background:#22c8a5;width:38px;height:38px;font-size:15px">ك</div>
-        <div class="tinfo"><b>تأكيد الطلبات الجديدة</b><span>كريم — تأكيد الطلبات</span></div>
-        <span class="tstatus progress">تم ٥/٧</span>
+      <div class="card" id="coverCard" style="display:none">
+        <h4>🌙 التغطية الحالية</h4>
+        <p class="hint" id="coverText"></p>
       </div>
-      <div class="task-row">
-        <div class="avatar" style="background:#f2b544;width:38px;height:38px;font-size:15px">م</div>
-        <div class="tinfo"><b>بوستات الكولكشن الجديد</b><span>منى — المحتوى</span></div>
-        <span class="tstatus queued">مجدولة</span>
-      </div>
-      <div class="task-row">
-        <div class="avatar" style="background:#8b6ff0;width:38px;height:38px;font-size:15px">ي</div>
-        <div class="tinfo"><b>التقرير اليومي للمبيعات</b><span>يوسف — التقارير</span></div>
-        <span class="tstatus done">تم ✅</span>
-      </div>
-      <div class="mgr-note">لما تكتب للمدير طلب، المهمة بتظهر هنا بحالتها لحظة بلحظة.</div>
     </div>
   </div>
 
-  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div>
-  </footer>
+  <footer>مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div></footer>
 </div>
 
-<button class="chat-launcher" onclick="document.getElementById('chatPanel').classList.toggle('open')" aria-label="المساعد">🤖</button>
-<div class="chat-panel" id="chatPanel">
-  <div class="chat-head">
-    <div class="ca">🤖</div>
-    <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
-    <span class="soon-badge">العقل قريباً</span>
-  </div>
-  <div class="chat-body">
-    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
-    <div class="msg user">عايز أعرف إيه الفرق بين الخطط؟</div>
-    <div class="msg bot">لما "العقل" يتوصل هقدر أرد عليك فوراً وأشرحلك كل خطة بالتفصيل. دلوقتي تقدر تشوف صفحة الخطط من المنيو فوق ✨</div>
-  </div>
-  <div class="chat-input">
-    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
-    <button disabled>➤</button>
-  </div>
-</div>
 <script src="config.js"></script>
-<script type="module">import { paintAuthLink } from './db.js'; paintAuthLink();</script>
+<script type="module">
+import { sb, requireAuth, paintAuthLink, getProfile, toast, timeAr, toAr } from './db.js';
+import { think, SOURCE_LABELS } from './brain.js';
+import { ROLES } from './skills.js';
+
+const $ = id => document.getElementById(id);
+let sess, office, mgr, history = [];
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function addMsg(sender, text, source, ts) {
+  const log = $('chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (sender === 'user' ? 'user' : 'bot');
+  div.innerHTML = esc(text).replace(/\n/g, '<br>');
+  if (sender !== 'user' && source) {
+    const meta = document.createElement('div');
+    meta.className = 'src-tag';
+    meta.textContent = (SOURCE_LABELS[source] || '') + (ts ? ' · ' + timeAr(ts) : '');
+    div.appendChild(meta);
+  }
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+function typing(on) {
+  let t = document.getElementById('typingRow');
+  if (on && !t) {
+    t = document.createElement('div');
+    t.id = 'typingRow'; t.className = 'msg bot';
+    t.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    $('chatLog').appendChild(t);
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  } else if (!on && t) t.remove();
+}
+
+async function send() {
+  const inp = $('msgInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  addMsg('user', text, null, new Date().toISOString());
+  history.push({ sender: 'user', text });
+  await sb.from('chat_messages').insert({ employee_id: mgr.id, sender: 'user', text });
+  typing(true);
+  $('sendBtn').disabled = true;
+  try {
+    const res = await think({ sb, office, emp: mgr }, text, history);
+    typing(false);
+    addMsg('manager', res.text, res.source, new Date().toISOString());
+    history.push({ sender: 'employee', text: res.text });
+    await sb.from('chat_messages').insert({ employee_id: mgr.id, sender: 'manager', text: res.text, source: res.source });
+  } catch (e) {
+    typing(false);
+    addMsg('manager', 'حصلت مشكلة وأنا بفكر 🤯 جرّب تاني.', 'fallback', new Date().toISOString());
+  }
+  $('sendBtn').disabled = false;
+  inp.focus();
+}
+
+async function loadTeam() {
+  const { data: emps } = await sb.from('employees').select('*').eq('office_id', office.id).order('created_at');
+  const list = (emps || []).filter(e => e.id !== mgr.id);
+  $('teamCount').textContent = toAr(list.length);
+  $('teamList').innerHTML = list.length ? '' : '<p class="hint">لسه مفيش موظفين — ضيفهم من صفحة «مكتبي».</p>';
+  const absent = [];
+  list.forEach(e => {
+    const role = ROLES[e.role] || ROLES.generic;
+    const row = document.createElement('div');
+    row.className = 'kbrow';
+    row.innerHTML = `<div><b>${esc(e.name)} — ${esc(e.job_title || role.label)}</b>
+      <span>${e.is_absent ? '🌙 غايب — المدير بيغطيه' : '🟢 شغال'} · النقاط ${toAr(e.score)}</span></div>`;
+    const b = document.createElement('button');
+    b.className = 'corrbtn';
+    b.textContent = e.is_absent ? '▶️ رجع' : '🌙 غياب';
+    b.onclick = async () => {
+      await sb.from('employees').update({ is_absent: !e.is_absent }).eq('id', e.id);
+      toast(e.is_absent ? 'رجع شغال ✅' : 'اتسجل غايب — أنا بغطي شغله');
+      loadTeam();
+    };
+    row.appendChild(b);
+    const c = document.createElement('a');
+    c.className = 'corrbtn';
+    c.textContent = '💬';
+    c.href = 'employee.html?id=' + e.id;
+    row.appendChild(c);
+    $('teamList').appendChild(row);
+    if (e.is_absent) absent.push(e.name);
+  });
+  $('coverCard').style.display = absent.length ? '' : 'none';
+  $('coverText').textContent = absent.length
+    ? 'محمد بيغطي دلوقتي شغل: ' + absent.join('، ') + ' — بنفس مهاراتهم لحد ما يرجعوا.'
+    : '';
+}
+
+async function boot() {
+  sess = await requireAuth('manager.html');
+  if (!sess) return;
+  paintAuthLink();
+  const { data: o } = await sb.from('offices').select('*').eq('owner_id', sess.user.id).order('created_at').limit(1).maybeSingle();
+  if (!o) { location.href = 'office.html'; return; }
+  office = o;
+  const { data: mid, error } = await sb.rpc('ensure_manager', { p_office: office.id });
+  if (error || !mid) { toast('مشكلة في تجهيز المدير', false); return; }
+  const { data: m } = await sb.from('employees').select('*').eq('id', mid).single();
+  mgr = m;
+
+  $('teamSide').style.display = '';
+  await loadTeam();
+
+  ['تقرير الفريق', 'الطلبات النهاردة', 'مين غايب النهاردة؟'].forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'pill'; b.textContent = c;
+    b.onclick = () => { $('msgInput').value = c; send(); };
+    $('chips').appendChild(b);
+  });
+
+  const { data: msgs } = await sb.from('chat_messages').select('*').eq('employee_id', mgr.id)
+    .order('created_at', { ascending: true }).limit(60);
+  history = msgs || [];
+  if (!history.length) {
+    addMsg('manager', 'أهلاً بيك يا ريس 👋 أنا محمد، مدير مكتبك. بعرف كل مهارات الفريق وبقدر أعمل شغلهم، ولو حد غاب بغطي مكانه. اسألني «تقرير الفريق» أو ابعتلي أي طلب.', 'skill', new Date().toISOString());
+  } else {
+    history.forEach(m => addMsg(m.sender, m.text, m.source, m.created_at));
+  }
+
+  $('sendBtn').onclick = send;
+  $('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+}
+boot();
+</script>
 </body>
 </html>
