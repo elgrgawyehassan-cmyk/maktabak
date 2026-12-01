@@ -111,6 +111,9 @@ create policy employee_kb_all on public.employee_kb
     select 1 from public.employees e join public.offices o on o.id = e.office_id
     where e.id = employee_id and (o.owner_id = auth.uid() or public.is_owner())));
 
+-- صلاحيات الـ API للجداول الجديدة
+grant select, insert, update, delete on public.chat_messages, public.employee_memory, public.employee_kb, public.orders to anon, authenticated;
+
 drop policy if exists orders_all on public.orders;
 create policy orders_all on public.orders
   for all using (exists (
