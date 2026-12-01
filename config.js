@@ -1,6 +1,5 @@
-// مكتبك — إعدادات الاتصال بقاعدة البيانات
-// بعد إنشاء مشروع Supabase (الخطوات في SETUP.md)، الصق القيمتين مكان الكلمتين:
+// Maktabak platform - Supabase connection config (live)
 window.MAKTABAK = {
-  SUPABASE_URL: 'PASTE_YOUR_PROJECT_URL_HERE',   // مثال: https://abcdefgh.supabase.co
-  SUPABASE_ANON_KEY: 'PASTE_YOUR_ANON_KEY_HERE'  // مفتاح anon public — آمن يظهر في الموقع
+  SUPABASE_URL: 'https://fxexvlaormeqverizkbk.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_wntEmLFySmNYSCM36X8EhA_eBlXs5Ls'
 };
