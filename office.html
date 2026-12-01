@@ -47,9 +47,9 @@
     <span class="hint">الكود والباسورد اللي بيظهروا في مشترياتك بعد تأكيد الدفع</span>
   </div>
 
-  <div class="notice">🧠 عقل الموظفين لسه متوصلش — مكانه جاهز في <a href="settings.html" style="color:inherit;text-decoration:underline">الإعدادات</a>، وهنبنيه مع بعض. المكتب والموظفين والسجل بيتحفظوا فعلاً، وسلوك الموظف بيتحكم فيه العقل لما يتبني.</div>
+  <div class="notice">🧠 الموظفين بيردوا فعلاً: مهارات حقيقية شغالة (تسجيل طلبات، ردود معرفة، تقارير) + ذاكرة بتتعلّم من تصحيحك + عقل مجاني تجريبي للأسئلة العامة (محدود ومش مضمون). كلّم أي موظف من زرار 💬 على مكتبه.</div>
 
-  <div class="manager"><div class="manager-in">
+  <div class="manager" style="cursor:pointer" onclick="location.href='manager.html'" title="افتح صفحة المدير"><div class="manager-in">
     <div class="avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">م</div>
     <div class="info">
       <h3>محمد — مدير المكتب <span class="badge mid" style="font-size:11px">من عندنا</span></h3>
@@ -156,9 +156,9 @@ function empCard(e) {
     '<div class="avatar" style="background:' + COLORS[e.name.length % COLORS.length] + '">' + (e.name || '؟')[0] + '</div>'
     + '<div class="info"><h3><span class="emp-name"></span><button class="rename" title="غيّر الاسم">✏️</button> <span class="status on"><span class="dot"></span>متاح</span>' + srcTag + '</h3>'
     + '<div class="role"></div>'
-    + '<div class="task">جاهز يستلم أول مهمة من المدير لما العقل يتوصل</div>'
+    + '<div class="task">' + (e.is_absent ? '🌙 غايب — المدير بيغطي شغله' : '💬 كلّمه من الزرار تحت — بيرد بمهارات حقيقية وبتعلّمه بنفسك') + '</div>'
     + '<div class="perf"><span class="score">' + toAr(pct) + '٪</span><div class="pbar"><i style="width:' + pct + '%"></i></div><span class="mood">' + moodOf(pct) + '</span><span class="' + b[1] + '">' + b[0] + '</span></div>'
-    + '<div class="acts"><button class="act reward">🎁 مكافأة</button><button class="act warn">⚠️ تنبيه</button></div></div>';
+    + '<div class="acts"><a class="act chat" href="employee.html?id=' + e.id + '">💬 كلّمه</a><button class="act reward">🎁 مكافأة</button><button class="act warn">⚠️ تنبيه</button></div></div>';
   d.querySelector('.emp-name').textContent = e.name;
   d.querySelector('.role').textContent = e.job_title || e.name;
   d.querySelector('.rename').onclick = () => renameEmp(d);
@@ -172,7 +172,7 @@ async function loadEmployees() {
   if (error) { toast(errAr(error), false); return; }
   document.querySelectorAll('#desks .desk:not(.add)').forEach(x => x.remove());
   const add = document.getElementById('addDesk');
-  (data || []).forEach(e => document.getElementById('desks').insertBefore(empCard(e), add));
+  (data || []).filter(e => e.role !== 'manager').forEach(e => document.getElementById('desks').insertBefore(empCard(e), add));
 }
 
 async function loadLog() {
