@@ -41,19 +41,52 @@ export function findPhone(text) {
   const m = egNum(text).replace(/[\s-]/g, '').match(/01[0125]\d{8}/);
   return m ? m[0] : null;
 }
-function fieldAfter(text, keys) {
-  const t = String(text);
-  for (const k of keys) {
-    const i = normAr(t).indexOf(normAr(k));
-    if (i === -1) continue;
-    // خد الجزء بعد الكلمة لحد أول فاصلة/نقطة/كلمة مفتاح تانية
-    let rest = t.slice(i + k.length).replace(/^[:：\s\-=]+/, '');
-    const stop = rest.search(/[،,.\n]|(?:\s(?:و|باسم|اسم|عنوان|تليفون|موبايل|رقم|طلب|عايز|محتاج)\s)/);
-    if (stop > 0) rest = rest.slice(0, stop);
-    rest = rest.trim();
-    if (rest) return rest;
+// تقسيم الطلب لمقاطع وتصنيف كل مقطع بمفتاحه (اسم: … / عنوان: … / طلب: …)
+function parseOrder(text) {
+  const phone = findPhone(text);
+  // شيل الموبايل من النص الأول عشان المقاطع متتلخبطش
+  const cleaned = String(text).replace(/01[0125][0-9٠-٩]{8}/, ' ');
+  const segs = cleaned.split(/[—–\-،,.\n]+/).map(s => s.trim()).filter(Boolean);
+  let name = null, address = null, item = null, qty = null;
+  const assign = (k, v) => {
+    if (/^(باسم|اسم العميل|اسم|اسمه|اسمها)$/.test(k)) { name = v; return true; }
+    if (/^(العنوان|عنوان)$/.test(k)) { address = v; return true; }
+    if (/^(موبايل|تليفون|رقم|رقم الموبايل|موبايل العميل)$/.test(k)) { return true; }
+    if (/^(طلب|طلب جديد|عايز|عاوز|محتاج)$/.test(k)) { item = v; return true; }
+    return false;
+  };
+  for (const seg of segs) {
+    const m = seg.match(/^([^:：]{1,20})[:：]\s*(.+)$/);
+    if (m && assign(normAr(m[1]).trim(), m[2].trim())) continue;
+    const n = normAr(seg);
+    if (/^(طلب|طلب جديد|عايز|عاوز|محتاج)\s/.test(n)) {
+      // جملة طبيعية: «طلب شاحن باسم منى عنوان مدينة نصر» — قسّم بالكلمات المفتاح
+      const val = seg.replace(/^\S+\s*/, '').trim();
+      const cut = val.search(/\s(?:باسم|اسم|عنوان|العنوان)\s/);
+      if (cut === -1) { item = val; continue; }
+      item = val.slice(0, cut).trim();
+      const rest = val.slice(cut).trim().split(/(?<=^|\s)(?=(?:باسم|اسم|عنوان|العنوان)\s)/);
+      for (const piece of rest) {
+        const pm = piece.match(/^(باسم|اسم|عنوان|العنوان)\s+(.+)$/);
+        if (pm) assign(normAr(pm[1]), pm[2].trim());
+      }
+      continue;
+    }
+    if (/^(باسم|اسم|اسمه|اسمها|عنوان|العنوان)\s/.test(n)) {
+      const pm = seg.match(/^(\S+)\s+(.+)$/);
+      if (pm) assign(normAr(pm[1]), pm[2].trim());
+      continue;
+    }
+    if (/^(موبايل|تليفون|رقم)/.test(n)) continue;
+    if (!item && /[\u0600-\u06FF]/.test(seg)) { item = seg; }
   }
-  return null;
+  if (item) {
+    item = item.replace(/^(عميل|عميله|العميل|العميلة)\s+/, '').replace(/^(عايز|عاوز|عاوزه|محتاج|محتاجه|طالب)\s+/, '').trim();
+    const q = egNum(item).match(/(\d+(?:\.\d+)?)\s*(?:قطعه|قطعة|علبه|علبة|حبه|حبة|كيلو|باكو|كس|كيس)/);
+    if (q) qty = parseFloat(q[1]);
+  }
+  if (!phone && !item) return null;
+  return { phone, name, address, item: item || 'غير محدد', qty };
 }
 
 // ---------- سارة — خدمة العملاء ----------
@@ -79,15 +112,6 @@ const saraHandoff = {
 };
 
 // ---------- كريم — تأكيد الطلبات ----------
-function parseOrder(text) {
-  const phone = findPhone(text);
-  const name = fieldAfter(text, ['باسم', 'اسم العميل', 'اسم']);
-  const address = fieldAfter(text, ['العنوان', 'عنوان']);
-  const item = fieldAfter(text, ['طلب', 'عايز', 'عاوز', 'محتاج']);
-  const qty = pickNum(text, /(\d+(?:\.\d+)?)\s*(?:قطعه|قطعة|علبه|علبة|حبه|حبة|كيلو|باكو|كس|كيس)/);
-  if (!phone && !item) return null;
-  return { phone, name, address, item: item || 'غير محدد', qty };
-}
 const karimOrderNew = {
   id: 'order_new', name: 'تسجيل طلب',
   match: t => {
@@ -107,12 +131,12 @@ const karimOrderNew = {
       const { data, error } = await ctx.sb.from('orders').insert({
         office_id: ctx.office.id, employee_id: ctx.emp.id,
         customer_name: o.name, phone: o.phone, address: o.address,
-        item: o.qty ? `${o.item} (×${o.qty})` : o.item, status: 'pending'
+        item: o.item, status: 'pending'
       }).select('id').single();
       if (!error && data) orderId = data.id;
     }
     let reply = `✅ سجّلت الطلب${orderId ? ' — رقم #' + orderId.slice(0, 8) : ''}:\n` +
-      `📦 ${o.item}${o.qty ? ' × ' + arNum(o.qty) : ''}\n` +
+      `📦 ${o.item}\n` +
       (o.name ? `👤 ${o.name}\n` : '') +
       (o.phone ? `📞 ${o.phone}\n` : '') +
       (o.address ? `📍 ${o.address}\n` : '');
