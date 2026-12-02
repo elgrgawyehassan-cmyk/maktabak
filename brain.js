@@ -1,7 +1,7 @@
 // مكتبك — عقل الموظف (مرحلة أولى حقيقية)
 // خط الرد: ١) مهارة محلية ٢) قاعدة معرفة المكتب ٣) تصحيحات متعلّمة
 // ٤) عقل مجاني تجريبي (Pollinations — بدون مفاتيح) ٥) رد احتياطي + تسجيل سؤال للتعليم
-import { ROLES, runSkill, normAr, overlap } from './skills.js';
+import { ROLES, runSkill, normAr, overlap, tokens } from './skills.js';
 
 const LLM_URL = 'https://text.pollinations.ai/openai';
 
@@ -31,6 +31,15 @@ function bestKbHit(text, kb, minScore) {
     if (s > bs) { bs = s; best = k; }
   }
   return bs >= minScore ? { hit: best, score: bs } : null;
+}
+
+// احتواء: نسبة تطابق الكلمات على أساس الجانب الأقصر — للتصحيحات المتعلّمة
+function containment(text, topic) {
+  const A = new Set(tokens(text)), B = new Set(tokens(topic));
+  if (!A.size || !B.size) return 0;
+  let hit = 0;
+  for (const w of A) if (B.has(w)) hit++;
+  return hit / Math.min(A.size, B.size);
 }
 
 async function callFreeBrain(ctx, history, kb, mem) {
@@ -90,8 +99,12 @@ export async function think(ctx, userText, history) {
   // ٣) تصحيح متعلّم لسؤال شبه ده
   const corr = mem.filter(m => m.kind === 'correction')
     .map(m => ({ topic: m.question || '', answer: m.content }));
-  const cHit = bestKbHit(userText, corr, 0.34);
-  if (cHit) return { text: cHit.hit.answer, source: 'memory' };
+  let cBest = null, cScore = 0;
+  for (const c of corr) {
+    const s = containment(userText, c.topic);
+    if (s > cScore) { cScore = s; cBest = c; }
+  }
+  if (cBest && cScore >= 0.5) return { text: cBest.answer, source: 'memory' };
 
   // ٤) العقل المجاني التجريبي
   const llm = await callFreeBrain(ctx, history, kb, mem);
