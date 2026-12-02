@@ -214,12 +214,20 @@ const mgrTeam = {
       .gte('created_at', today.toISOString());
     const counts = {};
     (msgs || []).forEach(m => { counts[m.employee_id] = (counts[m.employee_id] || 0) + 1; });
+    const ids = emps.map(e => e.id);
+    const { data: unans } = await ctx.sb.from('employee_memory').select('employee_id')
+      .eq('kind', 'unanswered').in('employee_id', ids);
+    const uCounts = {};
+    (unans || []).forEach(u => { uCounts[u.employee_id] = (uCounts[u.employee_id] || 0) + 1; });
     let r = '📊 تقرير المدير — حالة الفريق:\n\n';
     emps.forEach(e => {
       const st = e.is_absent ? '🌙 غايب (أنا بغطي شغله)' : '🟢 شغال';
-      r += `• ${e.name} — ${e.job_title || 'موظف'}: ${st}، النقاط ${arNum(e.score)}، ردّ ${arNum(counts[e.id] || 0)} رسالة النهاردة\n`;
+      const u = uCounts[e.id] || 0;
+      r += `• ${e.name} — ${e.job_title || 'موظف'}: ${st}، النقاط ${arNum(e.score)}، ردّ ${arNum(counts[e.id] || 0)} رسالة النهاردة${u ? '، ⚠️ ' + arNum(u) + ' سؤال مستني يتعلّمه' : ''}\n`;
     });
     r += `\n📦 طلبات النهاردة: ${arNum((ords || []).length)} (${arNum((ords || []).filter(o => o.status === 'pending').length)} منتظرة تأكيد)`;
+    const uTotal = (unans || []).length;
+    if (uTotal) r += `\n🎓 أسئلة محتاجة تعليم: ${arNum(uTotal)} — افتح شات الموظف وعلّمه من كارت «أسئلة محتاجة تعليم».`;
     return { text: r };
   }
 };
