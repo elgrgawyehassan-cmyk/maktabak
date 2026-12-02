@@ -38,6 +38,17 @@
       <h3>🔌 مفاتيح المنصة</h3>
       <div style="color:var(--muted);font-size:12.5px;margin-bottom:12px">تشغيل/إيقاف مميزات فوراً — من غير ما ترفع ملفات تاني.</div>
       <div id="flagsBox"></div>
+      <div class="prow" style="margin-top:10px">
+        <div class="grow"><div class="pname">🪑 سعر المكتب الإضافي</div><div class="pdet">المكتب المجاني = مكتب المدير + مكتب موظف واحد. أي مكتب زيادة بالسعر ده (تأكيد الدفع يدوي منك تحت).</div></div>
+        <input id="deskPriceInput" type="text" inputmode="numeric" style="width:90px;text-align:center" placeholder="١٠٠">
+        <button class="mini ok" id="deskPriceBtn">احفظ</button>
+      </div>
+    </div>
+
+    <div class="acct">
+      <h3>🪑 طلبات فتح المكاتب</h3>
+      <div style="color:var(--muted);font-size:12.5px;margin-bottom:14px">أصحاب المكاتب بيطلبوا مكاتب إضافية من صفحة مكتبي. بتأكد استلام الفلوس بنفسك، وبعدين تضغط "تأكيد الدفع" عشان المكتب يتفتح عندهم فوراً.</div>
+      <div id="deskRows"></div>
     </div>
 
     <div class="acct">
@@ -67,20 +78,22 @@
   <div class="chat-head">
     <div class="ca">🤖</div>
     <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
-    <span class="soon-badge">العقل قريباً</span>
+    <span class="soon-badge">مثال توضيحي</span>
   </div>
   <div class="chat-body">
-    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
+    <div class="msg bot">أهلاً بيك في مكتبك! 👋 دي صورة توضيحية لشكل مساعد العملاء.</div>
+    <div class="msg bot">العقل الحقيقي اشتغل فعلاً 🎉 — موظفو مكتبك بيردّوا بمهارات شغالة وذاكرة بتتعلّم. جرّبهم من صفحة <a href="office.html" style="color:#67e8f9">مكتبي</a>.</div>
   </div>
   <div class="chat-input">
-    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
+    <input type="text" placeholder="الشات الحقيقي جوّه صفحة مكتبي ←" disabled>
     <button disabled>➤</button>
   </div>
 </div>
 
+
 <script src="config.js"></script>
 <script type="module">
-import { sb, configured, getSession, getProfile, paintAuthLink, getFlags, toAr, timeAr, errAr, toast } from './db.js';
+import { sb, configured, getSession, getProfile, paintAuthLink, getFlags, toAr, parseNum, timeAr, errAr, toast } from './db.js';
 
 paintAuthLink();
 
@@ -111,9 +124,65 @@ async function boot() {
     + '<div class="t"><b>' + toAr((activeListings || []).length) + '</b><span>عرض معروض دلوقتي</span></div>';
 
   loadFlags();
+  loadDeskPrice();
+  loadDeskReqs();
   loadOrders();
   loadListings();
   loadUsers();
+}
+
+async function loadDeskPrice() {
+  const flags = await getFlags();
+  document.getElementById('deskPriceInput').value = flags['desk_price'] || '100';
+}
+document.getElementById('deskPriceBtn').onclick = async () => {
+  const v = String(parseNum(document.getElementById('deskPriceInput').value) || 100);
+  const { error } = await sb.from('site_settings').upsert({ key: 'desk_price', value: v, updated_at: new Date().toISOString() });
+  if (error) { toast(errAr(error), false); return; }
+  toast('سعر المكتب الإضافي بقى ' + toAr(v) + ' جنيه ✅');
+  loadDeskPrice();
+};
+
+async function loadDeskReqs() {
+  const { data: rs, error } = await sb.from('desk_requests').select('*').order('created_at', { ascending: false });
+  if (error) { toast(errAr(error), false); return; }
+  const { data: offs } = await sb.from('offices').select('id, name');
+  const { data: pf } = await sb.from('profiles').select('id, display_name');
+  const omap = {}, pmap = {};
+  (offs || []).forEach(o => omap[o.id] = o.name);
+  (pf || []).forEach(p => pmap[p.id] = p.display_name || 'مستخدم');
+  const box = document.getElementById('deskRows');
+  box.innerHTML = '';
+  if (!rs || !rs.length) { box.innerHTML = '<div class="empty">لسه مفيش طلبات فتح مكاتب.</div>'; return; }
+  rs.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'prow';
+    const tag = r.status === 'pending' ? '<span class="ptag pend">مستني التأكيد</span>'
+      : r.status === 'confirmed' ? '<span class="ptag actv">اتفتح ✅</span>'
+      : '<span class="ptag canc">ملغي</span>';
+    row.innerHTML = '<div class="grow"><div class="pname"></div>'
+      + '<div class="pdet">المبلغ ' + money(r.amount) + ' · الطالب: ' + (pmap[r.requester_id] || '؟') + ' — ' + timeAr(r.created_at) + '</div></div>' + tag;
+    row.querySelector('.pname').textContent = 'مكتب إضافي — ' + (omap[r.office_id] || 'مكتب');
+    if (r.status === 'pending') {
+      const ok = document.createElement('button');
+      ok.className = 'mini ok'; ok.textContent = '✔️ تأكيد الدفع';
+      ok.onclick = async () => {
+        const { error: e } = await sb.rpc('confirm_desk_request', { p_id: r.id });
+        if (e) { toast(errAr(e), false); return; }
+        toast('اتأكد ✅ المكتب الإضافي اتفتح عند العميل');
+        loadDeskReqs();
+      };
+      const no = document.createElement('button');
+      no.className = 'mini no'; no.textContent = 'إلغاء';
+      no.onclick = async () => {
+        const { error: e } = await sb.rpc('cancel_desk_request', { p_id: r.id });
+        if (e) { toast(errAr(e), false); return; }
+        loadDeskReqs();
+      };
+      row.append(ok, no);
+    }
+    box.appendChild(row);
+  });
 }
 
 async function loadFlags() {
