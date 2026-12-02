@@ -90,7 +90,7 @@ export async function think(ctx, userText, history) {
   // ٣) تصحيح متعلّم لسؤال شبه ده
   const corr = mem.filter(m => m.kind === 'correction')
     .map(m => ({ topic: m.question || '', answer: m.content }));
-  const cHit = bestKbHit(userText, corr, 0.5);
+  const cHit = bestKbHit(userText, corr, 0.34);
   if (cHit) return { text: cHit.hit.answer, source: 'memory' };
 
   // ٤) العقل المجاني التجريبي
