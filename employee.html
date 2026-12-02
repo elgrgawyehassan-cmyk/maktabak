@@ -97,7 +97,7 @@ function addMsg(sender, text, source, ts, q) {
       const btn = document.createElement('button');
       btn.className = 'corrbtn';
       btn.textContent = '✏️ صحح الرد';
-      btn.onclick = () => correct(q, text);
+      btn.onclick = () => toggleCorr(div, q);
       div.appendChild(btn);
     }
   }
@@ -147,13 +147,33 @@ async function send() {
   inp.focus();
 }
 
-async function correct(question, oldAnswer) {
-  const v = prompt('اكتب الرد الصح — الموظف هيتعلمه ويستخدمه مع أي سؤال شبه ده:');
-  if (!v || !v.trim()) return;
-  const { error } = await sb.from('employee_memory').insert({
-    employee_id: emp.id, kind: 'correction', question: question.slice(0, 200), content: v.trim()
-  });
-  toast(error ? 'مشكلة في الحفظ' : 'اتعلّم الرد الجديد ✅', !error);
+function toggleCorr(msgDiv, question) {
+  let box = msgDiv.querySelector('.corrbox');
+  if (box) { box.remove(); return; }
+  box = document.createElement('div');
+  box.className = 'corrbox';
+  const ta = document.createElement('textarea');
+  ta.rows = 2;
+  ta.placeholder = 'اكتب الرد الصح — هيتعلمه ويستخدمه مع أي سؤال شبه ده…';
+  const save = document.createElement('button');
+  save.className = 'corrbtn';
+  save.textContent = '🎓 علّمه الرد ده';
+  save.onclick = async () => {
+    const v = ta.value.trim();
+    if (!v) return;
+    save.disabled = true;
+    const { error } = await sb.from('employee_memory').insert({
+      employee_id: emp.id, kind: 'correction', question: question.slice(0, 200), content: v
+    });
+    save.disabled = false;
+    if (error) { toast('مشكلة في الحفظ', false); return; }
+    box.remove();
+    toast('اتعلّم الرد الجديد ✅');
+  };
+  box.appendChild(ta);
+  box.appendChild(save);
+  msgDiv.appendChild(box);
+  ta.focus();
 }
 
 async function loadKb() {
