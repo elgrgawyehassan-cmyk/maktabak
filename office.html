@@ -26,10 +26,10 @@
 .poster3 { position:absolute; top:30px; inset-inline-end:30px; background:#fdf6e3; color:#7c5cf0; font-weight:800;
   font-size:15px; padding:10px 16px; border-radius:8px; transform:rotate(3deg); box-shadow:0 4px 10px rgba(0,0,0,.3); }
 .poster3 small { display:block; color:#ec4899; font-size:10px; }
-.toast3 { position:absolute; top:170px; inset-inline-end:22px; background:linear-gradient(90deg,#422006,#713f12); border:1px solid #f59e0b;
-  color:#fde68a; font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:12px; z-index:5;
-  box-shadow:0 6px 18px rgba(245,158,11,.35); animation:toastPop 7s ease-in-out infinite; }
-@keyframes toastPop { 0%,10%{opacity:0; transform:translateY(-14px) scale(.85)} 18%,82%{opacity:1; transform:translateY(0) scale(1)} 94%,100%{opacity:0; transform:translateY(-8px) scale(.9)} }
+.star-pill { background:linear-gradient(90deg,#422006,#713f12); border:1px solid #f59e0b;
+  color:#fde68a; font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:999px;
+  box-shadow:0 6px 18px rgba(245,158,11,.35); align-self:center; animation:starPop .6s ease-out; }
+@keyframes starPop { 0%{opacity:0; transform:scale(.8)} 100%{opacity:1; transform:scale(1)} }
 .floor3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:24px; margin-top:120px; }
 .scene { background:linear-gradient(180deg,#31427a 0%,#31427a 62%,#8a5a3b 62%,#6f4527 100%);
   border-radius:16px; padding:14px 10px 12px; text-align:center; position:relative; cursor:pointer;
@@ -161,12 +161,12 @@ svg.char { width:100%; max-width:210px; height:auto; margin:0 auto; display:bloc
     <div class="stat"><div class="v">📦 <span id="hOrders">٠</span></div><div class="l">طلب مسجل</div></div>
     <div class="stat"><div class="v">⭐ <span id="hAvg">٠٪</span></div><div class="l">متوسط الأداء</div></div>
     <span class="real-tag">✓ أرقام حقيقية من حسابك</span>
+    <span class="star-pill" id="starToast" style="display:none"></span>
   </div>
 
   <div class="office3" id="office3" style="display:none">
     <div class="window3"><div class="bar-h"></div><div class="bar-v"></div></div>
     <div class="poster3">مكتبك ✨<small>شغل أحسن كل يوم</small></div>
-    <div class="toast3" id="starToast" style="display:none"></div>
     <div class="floor3" id="floor3"></div>
     <div class="hint3">اضغط على أي موظف تفتح لوحته: كلّمه، كافئه، نبّهه، أو ادّيله إجازة 🌙</div>
   </div>
