@@ -152,6 +152,10 @@ function toggleCorr(msgDiv, question) {
   if (box) { box.remove(); return; }
   box = document.createElement('div');
   box.className = 'corrbox';
+  const qlabel = document.createElement('div');
+  qlabel.className = 'corrq';
+  qlabel.textContent = '❓ السؤال اللي هتصحح رده: ' + question;
+  box.appendChild(qlabel);
   const ta = document.createElement('textarea');
   ta.rows = 2;
   ta.placeholder = 'اكتب الرد الصح — هيتعلمه ويستخدمه مع أي سؤال شبه ده…';
