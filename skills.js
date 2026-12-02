@@ -16,8 +16,9 @@ export function normAr(s) {
     .toLowerCase()
     .trim();
 }
+const STOPWORDS = new Set(['في', 'فيه', 'من', 'على', 'إلي', 'عن', 'عندكم', 'هو', 'هي', 'ده', 'دي', 'انا', 'انت', 'انتي', 'ايه', 'لل', 'لو', 'يا', 'و', 'او', 'ممكن', 'سؤال', 'عايز', 'عاوز', 'بكم', 'بكام', 'كام', 'عند', 'مع', 'معاكم', 'كل', 'حاجة'].map(w => normAr(w)));
 export function tokens(s) {
-  return normAr(s).split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1);
+  return normAr(s).split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1 && !STOPWORDS.has(w));
 }
 // تشابه بسيط: نسبة الكلمات المشتركة
 export function overlap(a, b) {
