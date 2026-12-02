@@ -548,7 +548,8 @@ let panelEmp = null;
 function openPanel(e) {
   panelEmp = e;
   const p = document.getElementById('epanel');
-  document.getElementById('pName').textContent = (e.is_absent ? '🌙 ' : '☕ ') + e.name + ' — ' + (e.job_title || e.name);
+  const ico = e.is_absent ? '🌙' : (activeToday.has(e.id) ? '💼' : '☕');
+  document.getElementById('pName').textContent = ico + ' ' + e.name + ' — ' + (e.job_title || e.name);
   document.getElementById('pStatus').textContent = 'الحالة: ' + (e.is_absent ? 'في إجازة — المدير بيغطي شغله' : (activeToday.has(e.id) ? 'شغال — بيرد على الرسايل النهاردة' : 'مستني شغل'))
     + ' · الأداء ' + toAr(Math.max(0, Math.min(100, e.score))) + '٪ · ⭐ لفل ' + toAr(lvlOf(e.score));
   document.getElementById('pChat').href = 'employee.html?id=' + e.id;
