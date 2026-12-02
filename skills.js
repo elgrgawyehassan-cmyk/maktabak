@@ -202,7 +202,7 @@ const karimOrderList = {
 // ---------- المدير — يعرف كل المهارات ويغطي أي موظف ----------
 const mgrTeam = {
   id: 'team', name: 'تقرير الفريق',
-  match: t => /الفريق|الموظفين|التقرير|مين شغال|الحاله|الحالة|تقرير/.test(normAr(t)) ? 0.85 : 0,
+  match: t => /الفريق|الموظفين|التقرير|مين شغال|مين غايب|غايب|غياب|الحاله|الحالة|تقرير|الشغل عامل ايه/.test(normAr(t)) ? 0.85 : 0,
   run: async (t, ctx) => {
     if (!ctx.sb || !ctx.office) return { text: 'قاعدة البيانات مش متوصلة دلوقتي.' };
     const { data: emps } = await ctx.sb.from('employees').select('*').eq('office_id', ctx.office.id).order('created_at');
