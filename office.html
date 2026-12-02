@@ -6,6 +6,112 @@
 <title>مكتبي — مكتبك</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+/* ===== المكتب الكرتوني (ستايل أيدل) ===== */
+.hud { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:14px; }
+.hud .stat { background:rgba(20,27,54,.9); border:1px solid rgba(34,211,238,.3); border-radius:12px; padding:8px 16px; text-align:center; min-width:118px; }
+.hud .stat .v { font-size:19px; font-weight:800; color:#fde68a; font-variant-numeric:tabular-nums; }
+.hud .stat .l { font-size:11px; color:#9aa3c0; margin-top:1px; }
+.real-tag { font-size:10px; color:#4ade80; border:1px dashed rgba(74,222,128,.5); border-radius:999px; padding:1px 8px; align-self:center; }
+.office3 { border-radius:22px; padding:26px 22px 18px;
+  background:linear-gradient(180deg,#2b3a67 0%,#232f55 55%,#1a2340 100%);
+  border:1px solid rgba(167,139,250,.35); box-shadow:0 0 80px rgba(34,211,238,.10) inset; position:relative; overflow:hidden; }
+.window3 { position:absolute; top:22px; inset-inline-start:26px; width:110px; height:130px; border-radius:12px;
+  background:linear-gradient(180deg,#101a3a,#1c2b56); border:5px solid #3a4a7d; overflow:hidden; }
+.window3::before { content:""; position:absolute; inset:0;
+  background:radial-gradient(2px 2px at 20px 26px,#fff,transparent),radial-gradient(1.6px 1.6px at 66px 18px,#fff,transparent),radial-gradient(1.8px 1.8px at 84px 52px,#fff,transparent),radial-gradient(1.4px 1.4px at 40px 70px,#fff,transparent),radial-gradient(1.6px 1.6px at 18px 96px,#fff,transparent); }
+.window3::after { content:""; position:absolute; width:34px; height:34px; border-radius:50%; background:#fde68a; top:14px; inset-inline-end:14px; box-shadow:0 0 18px #fde68a; }
+.window3 .bar-h { position:absolute; top:50%; left:0; right:0; height:5px; background:#3a4a7d; }
+.window3 .bar-v { position:absolute; left:50%; top:0; bottom:0; width:5px; background:#3a4a7d; }
+.poster3 { position:absolute; top:30px; inset-inline-end:30px; background:#fdf6e3; color:#7c5cf0; font-weight:800;
+  font-size:15px; padding:10px 16px; border-radius:8px; transform:rotate(3deg); box-shadow:0 4px 10px rgba(0,0,0,.3); }
+.poster3 small { display:block; color:#ec4899; font-size:10px; }
+.toast3 { position:absolute; top:170px; inset-inline-end:22px; background:linear-gradient(90deg,#422006,#713f12); border:1px solid #f59e0b;
+  color:#fde68a; font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:12px; z-index:5;
+  box-shadow:0 6px 18px rgba(245,158,11,.35); animation:toastPop 7s ease-in-out infinite; }
+@keyframes toastPop { 0%,10%{opacity:0; transform:translateY(-14px) scale(.85)} 18%,82%{opacity:1; transform:translateY(0) scale(1)} 94%,100%{opacity:0; transform:translateY(-8px) scale(.9)} }
+.floor3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:24px; margin-top:120px; }
+.scene { background:linear-gradient(180deg,#31427a 0%,#31427a 62%,#8a5a3b 62%,#6f4527 100%);
+  border-radius:16px; padding:14px 10px 12px; text-align:center; position:relative; cursor:pointer;
+  border:1px solid rgba(255,255,255,.12); box-shadow:0 8px 20px rgba(0,0,0,.25); transition:transform .15s ease, box-shadow .15s ease; }
+.scene:hover { transform:translateY(-3px); box-shadow:0 12px 26px rgba(0,0,0,.35); }
+.scene.mgr { border-color:rgba(167,139,250,.6); box-shadow:0 0 26px rgba(167,139,250,.22); }
+.scene.idle { border-color:rgba(245,158,11,.6); }
+.scene.absent svg.char { filter:grayscale(.55) brightness(.75); }
+.scene.locked, .scene.pend { border:2px dashed rgba(230,235,248,.35); background:linear-gradient(180deg,#2a355f 0%,#2a355f 62%,#6e5a48 62%,#59473a 100%); }
+.scene.locked { animation:unlockGlow 2.6s ease-in-out infinite; }
+@keyframes unlockGlow { 0%,100%{box-shadow:0 0 0 rgba(34,211,238,0)} 50%{box-shadow:0 0 26px rgba(34,211,238,.35)} }
+.scene.spot { border:2px dashed rgba(74,222,128,.55); background:linear-gradient(180deg,#26355c 0%,#26355c 62%,#6e5a48 62%,#59473a 100%); }
+.status3 { position:absolute; top:10px; inset-inline-start:10px; font-size:11px; padding:3px 10px; border-radius:999px; font-weight:700; z-index:3; }
+.status3.work { background:rgba(34,197,94,.2); color:#4ade80; border:1px solid rgba(74,222,128,.5); }
+.status3.rest { background:rgba(245,158,11,.22); color:#fbbf24; border:1px solid rgba(251,191,36,.5); }
+.status3.away { background:rgba(148,163,184,.2); color:#cbd5e1; border:1px solid rgba(148,163,184,.45); }
+.status3.lock { background:rgba(154,163,192,.15); color:#c3c9dd; border:1px solid rgba(154,163,192,.4); }
+.lvl3 { position:absolute; top:10px; inset-inline-end:10px; font-size:10.5px; padding:3px 9px; border-radius:999px; font-weight:800;
+  background:rgba(253,230,138,.15); color:#fde68a; border:1px solid rgba(253,230,138,.45); z-index:3; }
+.pbar3 { height:9px; border-radius:999px; background:rgba(11,15,30,.55); border:1px solid rgba(255,255,255,.15);
+  overflow:hidden; margin:6px 4px 0; position:relative; z-index:2; }
+.pbar3>i { display:block; height:100%; border-radius:999px;
+  background:repeating-linear-gradient(45deg,#22d3ee 0 8px,#0ea5c4 8px 16px); background-size:32px 32px;
+  animation:pstripes 1s linear infinite; }
+.pbar3.off>i { animation:none; background:#64748b; }
+@keyframes pstripes { to{background-position:32px 0} }
+.ptext3 { font-size:10.5px; color:#bfe9ff; margin-top:3px; }
+svg.char { width:100%; max-width:210px; height:auto; margin:0 auto; display:block; }
+.blink { animation:blink 4.2s infinite; transform-origin:center; transform-box:fill-box; }
+@keyframes blink { 0%,93%,100%{transform:scaleY(1)} 96%{transform:scaleY(.08)} }
+.type-arm { animation:typing .45s ease-in-out infinite alternate; transform-origin:top center; transform-box:fill-box; }
+.type-arm.b { animation-delay:.22s; }
+@keyframes typing { from{transform:translateY(0)} to{transform:translateY(2.4px)} }
+.breathe { animation:breathe 3.2s ease-in-out infinite; transform-origin:bottom center; transform-box:fill-box; }
+@keyframes breathe { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-1.6px)} }
+.steam1 { animation:steamUp 1.8s ease-in-out infinite; }
+.steam2 { animation:steamUp 1.8s ease-in-out .6s infinite; }
+@keyframes steamUp { 0%{opacity:0; transform:translateY(2px)} 40%{opacity:.95} 100%{opacity:0; transform:translateY(-7px)} }
+.swing { animation:swing 4s ease-in-out infinite; transform-origin:top center; transform-box:fill-box; }
+@keyframes swing { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2.5deg)} }
+.zzz { animation:zzzFloat 2.6s ease-in-out infinite; }
+@keyframes zzzFloat { 0%,100%{opacity:.35; transform:translateY(0)} 50%{opacity:1; transform:translateY(-5px)} }
+.walker { animation:walkPath 9s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes walkPath {
+  0%   { transform:translate(0,0) scaleX(1); }
+  42%  { transform:translate(-52px,0) scaleX(1); }
+  50%  { transform:translate(-56px,0) scaleX(-1); }
+  92%  { transform:translate(-4px,0) scaleX(-1); }
+  100% { transform:translate(0,0) scaleX(1); }
+}
+.legA { animation:stepA .5s ease-in-out infinite alternate; transform-origin:top center; transform-box:fill-box; }
+.legB { animation:stepA .5s ease-in-out alternate-reverse infinite; transform-origin:top center; transform-box:fill-box; }
+@keyframes stepA { from{transform:rotate(10deg)} to{transform:rotate(-12deg)} }
+.walkbob { animation:walkBob .5s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center; }
+@keyframes walkBob { from{transform:translateY(0)} to{transform:translateY(-2px)} }
+.plate3 { display:inline-block; margin-top:6px; background:linear-gradient(180deg,#a9713d,#8a5a3b); color:#fff7e8;
+  font-weight:800; font-size:13.5px; padding:5px 16px; border-radius:7px; border:1px solid #5f3d22;
+  box-shadow:0 2px 0 #5f3d22; }
+.role3 { font-size:12px; color:#cfd6ee; margin-top:6px; }
+.counter3 { font-size:11.5px; color:#fde68a; margin-top:4px; font-variant-numeric:tabular-nums; }
+.unlockcta { display:inline-block; margin-top:10px; font-size:13px; font-weight:800; color:#0b0f1e;
+  background:linear-gradient(90deg,#22d3ee,#a78bfa,#22d3ee); background-size:200% 100%;
+  animation:shimmer 2.2s linear infinite; padding:7px 18px; border-radius:999px; }
+@keyframes shimmer { to{background-position:-200% 0} }
+.price-note { font-size:11px; color:#c3c9dd; margin-top:7px; line-height:1.7; }
+.spot-ico { font-size:52px; margin-top:34px; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+.spot-t { font-weight:800; font-size:14px; color:#dcfce7; margin-top:10px; }
+.spot-s { font-size:11.5px; color:#9aa3c0; margin-top:4px; line-height:1.7; }
+.hint3 { text-align:center; color:#c3c9dd; font-size:12.5px; margin-top:16px; }
+.epanel { margin:18px 0 0; background:rgba(20,27,54,.92); border:1px solid rgba(236,72,153,.45);
+  border-radius:16px; padding:16px 18px; display:none; flex-wrap:wrap; gap:14px; align-items:center; }
+.epanel.open { display:flex; }
+.epanel .who { font-weight:800; font-size:15px; }
+.epanel .who small { display:block; color:#fbbf24; font-weight:600; font-size:12px; margin-top:2px; }
+.epanel .actions { display:flex; gap:8px; flex-wrap:wrap; margin-inline-start:auto; }
+.epanel button, .epanel a.pbtn { border:none; border-radius:10px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
+.pb1 { background:linear-gradient(90deg,#22d3ee,#3b82f6); color:#0b0f1e; }
+.pb2 { background:rgba(167,139,250,.2); color:#c4b5fd; border:1px solid rgba(167,139,250,.5) !important; }
+.pb3 { background:rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.4) !important; }
+.pb4 { background:rgba(148,163,184,.15); color:#cbd5e1; border:1px solid rgba(148,163,184,.4) !important; }
+.name-input { background:rgba(11,15,30,.7); border:1px solid rgba(167,139,250,.5); border-radius:8px; color:#e8ecf8; padding:4px 10px; font-size:14px; font-weight:800; width:140px; }
+</style>
 </head>
 <body>
 <div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
@@ -36,7 +142,7 @@
       <button class="pill" data-plan="pro">أقوى</button>
     </div>
     <span class="badge free" id="planBadge">الخطة المجانية</span>
-    <span class="limits" id="planLimits">موظف واحد + رسايل محدودة</span>
+    <span class="limits" id="planLimits">مكتب المدير + مكتب موظف واحد</span>
   </div>
 
   <div class="redeem" id="redeemBar" style="display:none">
@@ -47,16 +153,37 @@
     <span class="hint">الكود والباسورد اللي بيظهروا في مشترياتك بعد تأكيد الدفع</span>
   </div>
 
-  <div class="notice">🧠 الموظفين بيردوا فعلاً: مهارات حقيقية شغالة (تسجيل طلبات، ردود معرفة، تقارير) + ذاكرة بتتعلّم من تصحيحك + عقل مجاني تجريبي للأسئلة العامة (محدود ومش مضمون). كلّم أي موظف من زرار 💬 على مكتبه.</div>
+  <div class="notice">🧠 الموظفين بيردوا فعلاً: مهارات حقيقية شغالة (تسجيل طلبات، ردود معرفة، تقارير) + ذاكرة بتتعلّم من تصحيحك + عقل مجاني تجريبي للأسئلة العامة (محدود ومش مضمون). اضغط على أي موظف في المكتب وكلّمه من 💬.</div>
 
-  <div class="manager" style="cursor:pointer" onclick="location.href='manager.html'" title="افتح صفحة المدير"><div class="manager-in">
-    <div class="avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">م</div>
-    <div class="info">
-      <h3>محمد — مدير المكتب <span class="badge mid" style="font-size:11px">من عندنا</span></h3>
-      <p>بيوزع المهام على الموظفين، بيتابع التنفيذ، وبيبلغك بأي حاجة محتاجة قرار منك. مستوى المدير بيتطور مع خطتك.</p>
+  <div class="hud" id="hud" style="display:none">
+    <div class="stat"><div class="v">👥 <span id="hEmps">٠</span></div><div class="l">موظفين في المكتب</div></div>
+    <div class="stat"><div class="v">💬 <span id="hMsgs">٠</span></div><div class="l">رسالة النهاردة</div></div>
+    <div class="stat"><div class="v">📦 <span id="hOrders">٠</span></div><div class="l">طلب مسجل</div></div>
+    <div class="stat"><div class="v">⭐ <span id="hAvg">٠٪</span></div><div class="l">متوسط الأداء</div></div>
+    <span class="real-tag">✓ أرقام حقيقية من حسابك</span>
+  </div>
+
+  <div class="office3" id="office3" style="display:none">
+    <div class="window3"><div class="bar-h"></div><div class="bar-v"></div></div>
+    <div class="poster3">مكتبك ✨<small>شغل أحسن كل يوم</small></div>
+    <div class="toast3" id="starToast" style="display:none"></div>
+    <div class="floor3" id="floor3"></div>
+    <div class="hint3">اضغط على أي موظف تفتح لوحته: كلّمه، كافئه، نبّهه، أو ادّيله إجازة 🌙</div>
+  </div>
+
+  <div class="epanel" id="epanel">
+    <div class="who"><span id="pName"></span>
+      <small id="pStatus"></small>
     </div>
-    <span class="status on"><span class="dot"></span>شغال</span>
-  </div></div>
+    <div class="actions">
+      <a class="pbtn pb1" id="pChat" href="#">💬 كلّمه</a>
+      <button class="pb2" id="pReward">🎁 مكافأة</button>
+      <button class="pb3" id="pWarn">⚠️ تنبيه</button>
+      <button class="pb2" id="pRename">✏️ الاسم</button>
+      <button class="pb4" id="pAbsent">🌙 إجازة</button>
+      <button class="pb4" id="pClose">✖</button>
+    </div>
+  </div>
 
   <div class="add-form" id="noOffice" style="display:none">
     <b>🏢 افتح مكتبك الأول</b>
@@ -69,7 +196,7 @@
   <div id="officeBody" style="display:none">
     <div class="add-form" id="addForm" style="display:none">
       <b>➕ وظّف موظف جديد</b>
-      <div style="color:var(--muted);font-size:12.5px;margin-top:4px">الاسم الافتراضي = الوظيفة، وتقدر تغيّره بـ ✏️ في أي وقت. (العقل لسه مش متوصل — الموظف بيتسجل ببياناته لحد ما يشتغل فعلياً)</div>
+      <div style="color:var(--muted);font-size:12.5px;margin-top:4px">الاسم الافتراضي = الوظيفة، وتقدر تغيّره في أي وقت من ✏️ في لوحة الموظف. الموظف بيشتغل فوراً بعقل حقيقي: مهارات + ذاكرة بتتعلّم منك.</div>
       <div class="row">
         <input id="empJob" placeholder="الوظيفة… مثال: خدمة العملاء">
         <input id="empName" placeholder="الاسم (اختياري — الافتراضي = الوظيفة)">
@@ -77,13 +204,8 @@
       </div>
     </div>
 
-    <div class="desks" id="desks">
-      <div class="desk add" id="addDesk" style="display:none"><b>➕ وظّف موظف جديد<small>الاسم الافتراضي = الوظيفة (زي "موظف خدمة العملاء")، وتقدر تغيّره بـ ✏️ في أي وقت</small></b></div>
-      <div class="desk add" id="buyDesk" style="display:none"><b>🛒 اشتري موظف من السوق<small>الموظفين بيتاشتروا من السوق وبيضافوا بكود + باسورد — عندك كود؟ استرده من الشريط فوق</small></b></div>
-    </div>
-
     <h2 class="log-title">📜 سجل المكافآت والجزاءات</h2>
-    <div class="notice" style="margin-top:0">🧠 السجل <b>بيحفظ فعلاً</b> في حسابك. لما "العقل" يتوصل، كل مكافأة أو تنبيه هتتحول لتعليمات بتأثر في سلوك الموظف وأداه.</div>
+    <div class="notice" style="margin-top:0">🧠 السجل <b>بيحفظ فعلاً</b> في حسابك، وكل مكافأة أو تنبيه بيغيّر أداء الموظف على الفور.</div>
     <div class="log" id="logList"></div>
   </div>
 
@@ -95,84 +217,418 @@
   <div class="chat-head">
     <div class="ca">🤖</div>
     <div><h4>مساعد مكتبك</h4><div class="sub">بيرد على عملائك ٢٤ ساعة</div></div>
-    <span class="soon-badge">العقل قريباً</span>
+    <span class="soon-badge">مثال توضيحي</span>
   </div>
   <div class="chat-body">
-    <div class="msg bot">أهلاً بيك في مكتبك! 👋 أنا مساعد العملاء. اسألني عن الخطط أو الموظفين أو أي حاجة.</div>
-    <div class="msg bot">لما "العقل" يتوصل هقدر أرد عليك فوراً. دلوقتي تقدر تشوف صفحة الخطط من المنيو فوق ✨</div>
+    <div class="msg bot">أهلاً بيك في مكتبك! 👋 دي صورة توضيحية لشكل مساعد العملاء.</div>
+    <div class="msg bot">العقل الحقيقي اشتغل فعلاً 🎉 — موظفو مكتبك بيردّوا بمهارات شغالة وذاكرة بتتعلّم. جرّبهم من صفحة <a href="office.html" style="color:#67e8f9">مكتبي</a>.</div>
   </div>
   <div class="chat-input">
-    <input type="text" placeholder="اكتب رسالتك… (هيتفعّل لما العقل يتبني)" disabled>
+    <input type="text" placeholder="الشات الحقيقي جوّه صفحة مكتبي ←" disabled>
     <button disabled>➤</button>
   </div>
 </div>
 
 <script src="config.js"></script>
 <script type="module">
-import { sb, requireAuth, getProfile, paintAuthLink, toAr, timeAr, errAr, toast } from './db.js';
+import { sb, requireAuth, getProfile, getFlags, paintAuthLink, toAr, timeAr, errAr, toast } from './db.js';
 
 paintAuthLink();
 const sess = await requireAuth('office.html');
 if (!sess) throw new Error('redirect');
 
 const me = await getProfile();
-let office = null;
+let office = null, employees = [], activeToday = new Set(), msgsToday = 0, pendingDeskReq = null, deskPrice = 100;
+let currentPlan = (me && me.plan) || 'free';
+const PLAN_DESKS = { free: 1, mid: 5, pro: 999 };
+const PLANS = { free: ['الخطة المجانية', 'badge free', 'مكتب المدير + مكتب موظف واحد'], mid: ['خطة متوسط', 'badge mid', 'لحد ٥ مكاتب موظفين'], pro: ['خطة أقوى', 'badge pro', 'مكاتب بلا حدود + كل المميزات'] };
+const capacity = () => (PLAN_DESKS[currentPlan] ?? 1) + ((office && office.extra_desks) || 0);
+const empsOnly = () => employees.filter(e => e.role !== 'manager');
+const mgrRow = () => employees.find(e => e.role === 'manager');
 
 // وضع المالك
 if (me && me.is_owner) {
   document.getElementById('ownerBadge').style.display = '';
-  document.getElementById('addDesk').style.display = '';
   document.getElementById('ownerBar').style.display = '';
-  const PLANS = { free: ['الخطة المجانية', 'badge free', 'موظف واحد + رسايل محدودة'], mid: ['خطة متوسط', 'badge mid', 'لحد ٥ موظفين + رسايل أكتر'], pro: ['خطة أقوى', 'badge pro', 'موظفين بلا حدود + كل المميزات'] };
   document.querySelectorAll('.ownerbar .pill').forEach(b => b.onclick = () => {
     document.querySelectorAll('.ownerbar .pill').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
-    const p = PLANS[b.dataset.plan], bd = document.getElementById('planBadge');
+    currentPlan = b.dataset.plan;
+    const p = PLANS[currentPlan], bd = document.getElementById('planBadge');
     bd.textContent = p[0]; bd.className = p[1];
     document.getElementById('planLimits').textContent = p[2];
+    renderScenes();
   });
 } else {
   const planNames = { free: 'الخطة المجانية', mid: 'خطة متوسط', pro: 'خطة أقوى' };
-  document.getElementById('buyDesk').style.display = '';
   const bd = document.createElement('span');
   bd.className = 'badge free';
-  bd.textContent = planNames[(me && me.plan) || 'free'] || 'الخطة المجانية';
+  bd.textContent = planNames[currentPlan] || 'الخطة المجانية';
   document.getElementById('officeName').after(bd);
 }
 
-const moodOf = s => s >= 90 ? '😄' : s >= 75 ? '🙂' : s >= 60 ? '😐' : '😟';
-const badgeOf = s => s >= 90 ? ['⭐ نجمة المكتب', 'emp-badge star'] : s >= 75 ? ['👍 أداء كويس', 'emp-badge good'] : ['👀 محتاج تحسين', 'emp-badge watch'];
-const COLORS = ['#e5649c', '#22c8a5', '#f2b544', '#8b6ff0', '#22d3ee', '#ec4899'];
+/* ================= الشخصيات الكرتونية (SVG مرسوم، مش صور) ================= */
+const PALETTES = [
+  { shirt: '#06b6d4', chair: '#0e7490', screen: '#4ade80' },
+  { shirt: '#ec4899', chair: '#9d174d', screen: '#22d3ee' },
+  { shirt: '#8b5cf6', chair: '#5b21b6', screen: '#4ade80' },
+  { shirt: '#22c55e', chair: '#166534', screen: '#22d3ee' },
+  { shirt: '#f59e0b', chair: '#92400e', screen: '#4ade80' },
+  { shirt: '#ef4444', chair: '#7f1d1d', screen: '#22d3ee' }
+];
+const HAIRS = ['#422006', '#1c1917', '#713f12', '#3b2f2f'];
+const SKINS = ['#f6cf9f', '#f0c08a', '#e8b07e'];
+function hashOf(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+function lookOf(e) {
+  const h = hashOf(e.id || e.name || 'x');
+  const p = PALETTES[h % PALETTES.length];
+  return { ...p, hair: HAIRS[(h >> 3) % HAIRS.length], skin: SKINS[(h >> 5) % SKINS.length], bun: ((h >> 7) % 2) === 0 };
+}
 
-function empCard(e) {
+function deskChar(c) {
+  const hair = c.bun
+    ? '<circle cx="105" cy="30" r="9" fill="' + c.hair + '"/>'
+      + '<path d="M81 58 Q78 30 105 30 Q132 30 129 58 Q128 44 118 42 Q124 52 114 50 Q106 38 94 46 Q84 50 81 58 Z" fill="' + c.hair + '"/>'
+      + '<path d="M84 62 q-2 14 4 20" stroke="' + c.hair + '" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      + '<path d="M126 62 q2 14 -4 20" stroke="' + c.hair + '" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      + '<path d="M91 57 l-3 -2 M120 57 l3 -2" stroke="' + c.hair + '" stroke-width="1.8" stroke-linecap="round"/>'
+    : '<path d="M81 56 Q80 32 105 32 Q130 32 129 56 Q124 42 112 44 Q118 50 112 52 Q104 40 92 48 Q84 52 81 56 Z" fill="' + c.hair + '"/>'
+      + '<path d="M92 54 q5 -3 10 0" stroke="' + c.hair + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+      + '<path d="M110 54 q5 -3 10 0" stroke="' + c.hair + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  return '<svg class="char" viewBox="0 0 210 170">'
+    + '<rect x="70" y="52" width="70" height="66" rx="14" fill="' + c.chair + '"/>'
+    + '<g class="breathe">'
+    + '<path d="M82 118 Q82 82 105 82 Q128 82 128 118 Z" fill="' + c.shirt + '"/>'
+    + '<g class="type-arm"><path d="M86 92 Q72 100 74 116 L84 118 Q84 104 94 99 Z" fill="' + c.shirt + '"/><circle cx="78" cy="118" r="6" fill="' + c.skin + '"/></g>'
+    + '<g class="type-arm b"><path d="M124 92 Q138 100 136 116 L126 118 Q126 104 116 99 Z" fill="' + c.shirt + '"/><circle cx="132" cy="118" r="6" fill="' + c.skin + '"/></g>'
+    + '<circle cx="105" cy="58" r="24" fill="' + c.skin + '"/>'
+    + hair
+    + '<g class="blink"><circle cx="97" cy="61" r="4.4" fill="#fff"/><circle cx="98" cy="61.5" r="2.3" fill="#292524"/>'
+    + '<circle cx="114" cy="61" r="4.4" fill="#fff"/><circle cx="115" cy="61.5" r="2.3" fill="#292524"/></g>'
+    + '<path d="M105 64 q2 3 0 5" stroke="#d99a5b" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + '<path d="M98 72 q7 7 14 0" stroke="#b4533a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="89" cy="68" r="3" fill="#f6a58f" opacity=".55"/><circle cx="121" cy="68" r="3" fill="#f6a58f" opacity=".55"/>'
+    + '</g>'
+    + '<rect x="52" y="118" width="106" height="10" rx="4" fill="#a9713d"/>'
+    + '<rect x="52" y="118" width="106" height="4" rx="2" fill="#c98a4d"/>'
+    + '<rect x="58" y="128" width="7" height="26" fill="#8a5a3b"/>'
+    + '<rect x="145" y="128" width="7" height="26" fill="#8a5a3b"/>'
+    + '<rect x="92" y="104" width="26" height="15" rx="2" fill="#1f2937"/>'
+    + '<rect x="94.5" y="106.5" width="21" height="10" rx="1" fill="' + c.screen + '" opacity=".85"/>'
+    + '<rect x="88" y="118" width="34" height="4" rx="2" fill="#374151"/>'
+    + '<rect x="132" y="110" width="9" height="14" rx="2" fill="#111827"/>'
+    + '<rect x="133.5" y="112" width="6" height="9" rx="1" fill="#22d3ee"/>'
+    + '</svg>';
+}
+
+function sleepChar(c) {
+  return '<svg class="char" viewBox="0 0 210 170">'
+    + '<rect x="70" y="52" width="70" height="66" rx="14" fill="' + c.chair + '"/>'
+    + '<g class="breathe">'
+    + '<path d="M82 118 Q82 82 105 82 Q128 82 128 118 Z" fill="' + c.shirt + '"/>'
+    + '<path d="M86 92 Q72 100 74 116 L84 118 Q84 104 94 99 Z" fill="' + c.shirt + '"/><circle cx="78" cy="118" r="6" fill="' + c.skin + '"/>'
+    + '<path d="M124 92 Q138 100 136 116 L126 118 Q126 104 116 99 Z" fill="' + c.shirt + '"/><circle cx="132" cy="118" r="6" fill="' + c.skin + '"/>'
+    + '<circle cx="105" cy="58" r="24" fill="' + c.skin + '"/>'
+    + '<path d="M81 56 Q80 32 105 32 Q130 32 129 56 Q124 42 112 44 Q118 50 112 52 Q104 40 92 48 Q84 52 81 56 Z" fill="' + c.hair + '"/>'
+    + '<path d="M94 61 q4.5 3.5 9 0" stroke="#292524" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '<path d="M110 61 q4.5 3.5 9 0" stroke="#292524" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '<path d="M100 72 q5 4 10 0" stroke="#9a4a2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '</g>'
+    + '<text class="zzz" x="140" y="40" font-size="20" fill="#cbd5e1">💤</text>'
+    + '<rect x="52" y="118" width="106" height="10" rx="4" fill="#a9713d"/>'
+    + '<rect x="52" y="118" width="106" height="4" rx="2" fill="#c98a4d"/>'
+    + '<rect x="58" y="128" width="7" height="26" fill="#8a5a3b"/>'
+    + '<rect x="145" y="128" width="7" height="26" fill="#8a5a3b"/>'
+    + '<rect x="92" y="104" width="26" height="15" rx="2" fill="#1f2937"/>'
+    + '<rect x="94.5" y="106.5" width="21" height="10" rx="1" fill="#334155" opacity=".9"/>'
+    + '<rect x="88" y="118" width="34" height="4" rx="2" fill="#374151"/>'
+    + '</svg>';
+}
+
+function teaChar(c) {
+  return '<svg class="char" viewBox="0 0 210 170">'
+    + '<g><rect x="6" y="96" width="40" height="24" rx="3" fill="#6b4226"/>'
+    + '<rect x="6" y="96" width="40" height="5" rx="2" fill="#8a5a3b"/>'
+    + '<rect x="12" y="78" width="16" height="18" rx="3" fill="#374151"/>'
+    + '<rect x="15" y="82" width="10" height="6" rx="1" fill="#22d3ee" opacity=".8"/>'
+    + '<path d="M32 88 h8 v8 h-8 Z" fill="#fff7e8"/>'
+    + '<path class="steam1" d="M36 84 q2 -4 0 -7" stroke="#e8ecf8" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<text x="10" y="72" font-size="9" fill="#c3c9dd">ركن الشاي ☕</text></g>'
+    + '<path d="M120 132 Q80 140 40 130" stroke="#c3c9dd" stroke-width="2" stroke-dasharray="3 6" fill="none" opacity=".6"/>'
+    + '<rect x="120" y="118" width="80" height="10" rx="4" fill="#a9713d"/>'
+    + '<rect x="120" y="118" width="80" height="4" rx="2" fill="#c98a4d"/>'
+    + '<rect x="126" y="128" width="7" height="26" fill="#8a5a3b"/>'
+    + '<rect x="186" y="128" width="7" height="26" fill="#8a5a3b"/>'
+    + '<rect x="150" y="112" width="34" height="6" rx="2" fill="#4b5563"/>'
+    + '<g class="walker"><g class="walkbob">'
+    + '<g class="legA"><rect x="96" y="112" width="9" height="22" rx="4" fill="#1f2937"/><ellipse cx="99" cy="136" rx="7" ry="3.5" fill="#111827"/></g>'
+    + '<g class="legB"><rect x="108" y="112" width="9" height="22" rx="4" fill="#374151"/><ellipse cx="111" cy="136" rx="7" ry="3.5" fill="#1f2937"/></g>'
+    + '<path d="M88 116 Q86 84 106 82 Q126 84 124 116 Z" fill="' + c.shirt + '"/>'
+    + '<path d="M122 92 Q136 88 140 74 L132 70 Q126 82 116 86 Z" fill="' + c.shirt + '"/>'
+    + '<circle cx="137" cy="70" r="6" fill="' + c.skin + '"/>'
+    + '<path d="M132 54 h16 v10 a8 8 0 0 1 -16 0 Z" fill="#fff7e8"/>'
+    + '<path d="M148 56 q7 2 0 9" stroke="#fff7e8" stroke-width="2.6" fill="none"/>'
+    + '<path class="steam1" d="M137 48 q2 -4 0 -7" stroke="#e8ecf8" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<path class="steam2" d="M142 49 q2 -4 0 -7" stroke="#e8ecf8" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<path d="M90 92 Q80 98 82 108 L90 110 Q92 100 98 96 Z" fill="' + c.shirt + '"/>'
+    + '<circle cx="106" cy="58" r="22" fill="' + c.skin + '"/>'
+    + '<path d="M84 56 Q82 33 105 32 Q107 27 111 31 Q119 27 121 34 Q129 34 128 56 Q122 44 112 46 Q104 39 95 46 Q87 49 84 56 Z" fill="' + c.hair + '"/>'
+    + '<path d="M94 61 q4.5 3.5 9 0" stroke="#422006" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '<path d="M110 61 q4.5 3.5 9 0" stroke="#422006" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '<path d="M98 70 q8 9 16 0 q-8 4 -16 0 Z" fill="#7c2d12"/>'
+    + '<path d="M98 70 q8 9 16 0" stroke="#9a4a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="91" cy="66" r="2.6" fill="#f0a08a" opacity=".6"/><circle cx="121" cy="66" r="2.6" fill="#f0a08a" opacity=".6"/>'
+    + '</g></g></svg>';
+}
+
+function mgrChar() {
+  return '<svg class="char" viewBox="0 0 210 170">'
+    + '<g><rect x="176" y="86" width="5" height="34" rx="2" fill="#4b3a2a"/>'
+    + '<path d="M168 88 L192 88 L186 66 L174 66 Z" fill="#fbbf24"/>'
+    + '<ellipse cx="180" cy="92" rx="16" ry="5" fill="#fde68a" opacity=".45"/></g>'
+    + '<g class="swing"><path d="M14 118 q-4 -22 8 -30 q2 14 -2 30 Z" fill="#22c55e"/>'
+    + '<path d="M22 118 q0 -26 12 -32 q0 16 -4 32 Z" fill="#16a34a"/>'
+    + '<path d="M30 118 q4 -20 14 -24 q-2 14 -8 24 Z" fill="#4ade80"/></g>'
+    + '<path d="M10 118 h36 l-4 22 h-28 Z" fill="#b45309"/>'
+    + '<rect x="70" y="52" width="70" height="66" rx="14" fill="#5b21b6"/>'
+    + '<g class="breathe">'
+    + '<path d="M82 118 Q82 82 105 82 Q128 82 128 118 Z" fill="#7c3aed"/>'
+    + '<path d="M97 84 L105 94 L113 84 L105 80 Z" fill="#ede9fe"/>'
+    + '<path d="M105 94 L101 112 L105 118 L109 112 Z" fill="#ec4899"/>'
+    + '<g class="type-arm"><path d="M86 92 Q72 100 74 116 L84 118 Q84 104 94 99 Z" fill="#7c3aed"/><circle cx="78" cy="118" r="6" fill="#f0c08a"/></g>'
+    + '<g class="type-arm b"><path d="M124 92 Q138 100 136 116 L126 118 Q126 104 116 99 Z" fill="#7c3aed"/><circle cx="132" cy="118" r="6" fill="#f0c08a"/></g>'
+    + '<circle cx="105" cy="58" r="24" fill="#f0c08a"/>'
+    + '<path d="M81 56 Q80 32 105 32 Q130 32 129 56 Q124 42 112 44 Q118 50 112 52 Q104 40 92 48 Q84 52 81 56 Z" fill="#3b2f2f"/>'
+    + '<path d="M92 54 q5 -3 10 0" stroke="#3b2f2f" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    + '<path d="M110 54 q5 -3 10 0" stroke="#3b2f2f" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    + '<g class="blink"><circle cx="97" cy="61" r="4.4" fill="#fff"/><circle cx="98" cy="61.5" r="2.3" fill="#292524"/>'
+    + '<circle cx="114" cy="61" r="4.4" fill="#fff"/><circle cx="115" cy="61.5" r="2.3" fill="#292524"/></g>'
+    + '<path d="M105 64 q2 3 0 5" stroke="#d99a5b" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + '<path d="M97 72 q8 6 16 0" stroke="#9a4a2e" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="89" cy="68" r="3" fill="#f0a08a" opacity=".5"/><circle cx="121" cy="68" r="3" fill="#f0a08a" opacity=".5"/>'
+    + '</g>'
+    + '<rect x="52" y="118" width="106" height="10" rx="4" fill="#a9713d"/>'
+    + '<rect x="52" y="118" width="106" height="4" rx="2" fill="#c98a4d"/>'
+    + '<rect x="58" y="128" width="7" height="26" fill="#8a5a3b"/>'
+    + '<rect x="145" y="128" width="7" height="26" fill="#8a5a3b"/>'
+    + '<rect x="92" y="104" width="26" height="15" rx="2" fill="#1f2937"/>'
+    + '<rect x="94.5" y="106.5" width="21" height="10" rx="1" fill="#22d3ee" opacity=".85"/>'
+    + '<rect x="88" y="118" width="34" height="4" rx="2" fill="#374151"/>'
+    + '</svg>';
+}
+
+const lockedSVG = '<svg class="char" viewBox="0 0 210 170" opacity=".45">'
+  + '<rect x="70" y="56" width="70" height="62" rx="14" fill="#8d96b3"/>'
+  + '<circle cx="105" cy="58" r="24" fill="#aab2cf"/>'
+  + '<text x="105" y="68" font-size="26" text-anchor="middle" fill="#5b6486" font-weight="bold">؟</text>'
+  + '<path d="M82 118 Q82 84 105 84 Q128 84 128 118 Z" fill="#8d96b3"/>'
+  + '<rect x="52" y="118" width="106" height="10" rx="4" fill="#7a674f"/>'
+  + '<rect x="58" y="128" width="7" height="26" fill="#5f4d3a"/>'
+  + '<rect x="145" y="128" width="7" height="26" fill="#5f4d3a"/>'
+  + '<rect x="96" y="128" width="18" height="16" rx="3" fill="#47506e"/>'
+  + '<path d="M99 128 v-5 a6 6 0 0 1 12 0 v5" stroke="#47506e" stroke-width="3.5" fill="none"/>'
+  + '<circle cx="105" cy="136" r="2.4" fill="#c3c9dd"/>'
+  + '</svg>';
+
+/* ================= بناء المشاهد ================= */
+const lvlOf = s => s >= 90 ? 3 : s >= 70 ? 2 : 1;
+
+function empScene(e) {
+  const c = lookOf(e);
   const pct = Math.max(0, Math.min(100, e.score));
-  const b = badgeOf(pct);
   const d = document.createElement('div');
-  d.className = 'desk';
+  const absent = !!e.is_absent;
+  const working = !absent && activeToday.has(e.id);
+  d.className = 'scene' + (absent ? ' absent' : (working ? '' : ' idle'));
   d.dataset.id = e.id;
-  d.dataset.name = e.name;
-  const srcTag = e.source === 'market' ? ' <span class="demo-tag" style="margin:0">من السوق</span>' : (e.source === 'created' ? ' <span class="demo-tag" style="margin:0">صنعته بنفسك</span>' : '');
-  d.innerHTML =
-    '<div class="avatar" style="background:' + COLORS[e.name.length % COLORS.length] + '">' + (e.name || '؟')[0] + '</div>'
-    + '<div class="info"><h3><span class="emp-name"></span><button class="rename" title="غيّر الاسم">✏️</button> <span class="status on"><span class="dot"></span>متاح</span>' + srcTag + '</h3>'
-    + '<div class="role"></div>'
-    + '<div class="task">' + (e.is_absent ? '🌙 غايب — المدير بيغطي شغله' : '💬 كلّمه من الزرار تحت — بيرد بمهارات حقيقية وبتعلّمه بنفسك') + '</div>'
-    + '<div class="perf"><span class="score">' + toAr(pct) + '٪</span><div class="pbar"><i style="width:' + pct + '%"></i></div><span class="mood">' + moodOf(pct) + '</span><span class="' + b[1] + '">' + b[0] + '</span></div>'
-    + '<div class="acts"><a class="act chat" href="employee.html?id=' + e.id + '">💬 كلّمه</a><button class="act reward">🎁 مكافأة</button><button class="act warn">⚠️ تنبيه</button></div></div>';
-  d.querySelector('.emp-name').textContent = e.name;
-  d.querySelector('.role').textContent = e.job_title || e.name;
-  d.querySelector('.rename').onclick = () => renameEmp(d);
-  d.querySelector('.act.reward').onclick = () => act(d, 1);
-  d.querySelector('.act.warn').onclick = () => act(d, -1);
+  let status, pbarHtml, ptext;
+  if (absent) {
+    status = '<span class="status3 away">غايب 🌙</span>';
+    pbarHtml = '<div class="pbar3 off"><i style="width:' + pct + '%"></i></div>';
+    ptext = 'في إجازة — المدير بيغطي شغله';
+  } else if (working) {
+    status = '<span class="status3 work">شغال ●</span>';
+    pbarHtml = '<div class="pbar3"><i style="width:' + pct + '%"></i></div>';
+    ptext = 'بيشتغل النهاردة — أداء ' + toAr(pct) + '٪';
+  } else {
+    status = '<span class="status3 rest">بياخد راحة ☕</span>';
+    pbarHtml = '';
+    ptext = 'مستني شغل — أداء ' + toAr(pct) + '٪';
+  }
+  const svg = absent ? sleepChar(c) : (working ? deskChar(c) : teaChar(c));
+  d.innerHTML = status + '<span class="lvl3">⭐ لفل ' + toAr(lvlOf(pct)) + '</span>' + svg
+    + pbarHtml + '<div class="ptext3">' + ptext + '</div>'
+    + '<div class="plate3"></div>'
+    + '<div class="role3"></div>'
+    + '<div class="counter3">أداء ' + toAr(pct) + '٪</div>';
+  d.querySelector('.plate3').textContent = e.name;
+  d.querySelector('.role3').textContent = (e.job_title || e.name) + (e.source === 'market' ? ' — من السوق' : '');
+  d.onclick = () => openPanel(e, d);
   return d;
 }
 
+function mgrScene() {
+  const m = mgrRow();
+  const d = document.createElement('div');
+  d.className = 'scene mgr';
+  d.innerHTML = '<span class="status3 work">شغال ●</span><span class="lvl3">⭐ المدير</span>' + mgrChar()
+    + '<div class="pbar3"><i style="width:92%"></i></div>'
+    + '<div class="ptext3">بيشرف على المكتب كله…</div>'
+    + '<div class="plate3"></div>'
+    + '<div class="role3">مدير المكتب — من عندنا</div>'
+    + '<div class="counter3">اسأله عن فريقك في أي وقت</div>';
+  d.querySelector('.plate3').textContent = (m && m.name) || 'محمد';
+  d.onclick = () => { location.href = 'manager.html'; };
+  return d;
+}
+
+function lockedScene() {
+  const d = document.createElement('div');
+  if (pendingDeskReq) {
+    d.className = 'scene pend';
+    d.innerHTML = '<span class="status3 lock">⏳ مستني التأكيد</span>' + lockedSVG
+      + '<div class="plate3" style="background:linear-gradient(180deg,#6b7694,#565f7c);border-color:#3c4360;box-shadow:0 2px 0 #3c4360">مكتب إضافي</div>'
+      + '<div class="role3">طلبك وصل للمالك</div>'
+      + '<div class="price-note">المكتب هيتفتح هنا بأنيميشن فتح ✨ أول ما المالك يأكد استلام الفلوس (' + toAr(pendingDeskReq.amount) + ' ج).</div>';
+    return d;
+  }
+  d.className = 'scene locked';
+  d.innerHTML = '<span class="status3 lock">🔒 مقفول</span>' + lockedSVG
+    + '<div class="plate3" style="background:linear-gradient(180deg,#6b7694,#565f7c);border-color:#3c4360;box-shadow:0 2px 0 #3c4360">مكتب إضافي</div>'
+    + '<div class="role3">ضيف موظف تاني لمكتبك</div>'
+    + '<div><span class="unlockcta">🔓 افتح المكتب — ' + toAr(deskPrice) + ' جنيه</span></div>'
+    + '<div class="price-note">الدفع يدوي بتأكيد المالك زي طلبات السوق بالظبط. بعد الفتح المكتب يظهر هنا ✨</div>';
+  d.onclick = async () => {
+    const { error } = await sb.rpc('request_desk_unlock', { p_office: office.id, p_amount: deskPrice });
+    if (error) { toast(errAr(error), false); return; }
+    toast('طلبك وصل للمالك ✅ — المكتب هيتفتح بعد تأكيد الدفع');
+    pendingDeskReq = { amount: deskPrice };
+    renderScenes();
+  };
+  return d;
+}
+
+function spotScene() {
+  const d = document.createElement('div');
+  d.className = 'scene spot';
+  if (me && me.is_owner) {
+    d.innerHTML = '<div class="spot-ico">🪑</div><div class="spot-t">مكتب فاضي</div>'
+      + '<div class="spot-s">وظّف موظف جديد، أو استرد كود موظف اشتريته من السوق 🎫</div>';
+    d.onclick = () => {
+      const f = document.getElementById('addForm');
+      f.style.display = f.style.display === 'none' ? '' : 'none';
+      if (f.style.display !== 'none') { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('empJob').focus(); }
+    };
+  } else {
+    d.innerHTML = '<div class="spot-ico">🪑</div><div class="spot-t">مكتب فاضي</div>'
+      + '<div class="spot-s">اشتري موظف من <a href="market.html" style="color:#67e8f9">السوق</a> واسترده بالكود من الشريط فوق 🎫</div>';
+    d.onclick = () => { document.getElementById('redeemInput').focus(); };
+  }
+  return d;
+}
+
+function renderScenes() {
+  const floor = document.getElementById('floor3');
+  floor.innerHTML = '';
+  closePanel();
+  floor.appendChild(mgrScene());
+  const emps = empsOnly();
+  emps.forEach(e => floor.appendChild(empScene(e)));
+  if (emps.length < capacity()) floor.appendChild(spotScene());
+  else floor.appendChild(lockedScene());
+  // إنجاز حقيقي: نجمة المكتب
+  const star = emps.filter(e => !e.is_absent).sort((a, b) => b.score - a.score)[0];
+  const t = document.getElementById('starToast');
+  if (star && star.score >= 90) { t.textContent = '🏆 ' + star.name + ' نجمة المكتب — أداء ' + toAr(star.score) + '٪!'; t.style.display = ''; }
+  else t.style.display = 'none';
+}
+
+/* ================= لوحة الموظف ================= */
+let panelEmp = null;
+function openPanel(e) {
+  panelEmp = e;
+  const p = document.getElementById('epanel');
+  document.getElementById('pName').textContent = (e.is_absent ? '🌙 ' : '☕ ') + e.name + ' — ' + (e.job_title || e.name);
+  document.getElementById('pStatus').textContent = 'الحالة: ' + (e.is_absent ? 'في إجازة — المدير بيغطي شغله' : (activeToday.has(e.id) ? 'شغال — بيرد على الرسايل النهاردة' : 'مستني شغل'))
+    + ' · الأداء ' + toAr(Math.max(0, Math.min(100, e.score))) + '٪ · ⭐ لفل ' + toAr(lvlOf(e.score));
+  document.getElementById('pChat').href = 'employee.html?id=' + e.id;
+  document.getElementById('pAbsent').textContent = e.is_absent ? '✅ رجع الشغل' : '🌙 إجازة';
+  p.classList.add('open');
+  p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function closePanel() { panelEmp = null; document.getElementById('epanel').classList.remove('open'); }
+document.getElementById('pClose').onclick = closePanel;
+
+document.getElementById('pReward').onclick = () => panelEmp && actOn(panelEmp, 1);
+document.getElementById('pWarn').onclick = () => panelEmp && actOn(panelEmp, -1);
+document.getElementById('pAbsent').onclick = async () => {
+  if (!panelEmp) return;
+  const v = !panelEmp.is_absent;
+  const { error } = await sb.from('employees').update({ is_absent: v }).eq('id', panelEmp.id);
+  if (error) { toast(errAr(error), false); return; }
+  toast(v ? (panelEmp.name + ' في إجازة 🌙 — المدير هيغطي شغله') : (panelEmp.name + ' رجع الشغل ✅'));
+  await loadEmployees();
+  const e = employees.find(x => x.id === panelEmp.id);
+  if (e) openPanel(e);
+};
+document.getElementById('pRename').onclick = () => {
+  if (!panelEmp) return;
+  const span = document.getElementById('pName');
+  const input = document.createElement('input');
+  input.className = 'name-input';
+  input.value = panelEmp.name;
+  input.placeholder = 'موظف ' + (panelEmp.job_title || '');
+  span.replaceWith(input);
+  input.focus(); input.select();
+  input.onkeydown = ev => { if (ev.key === 'Enter') input.blur(); };
+  input.onblur = async () => {
+    const v = input.value.trim() || input.placeholder;
+    const { error } = await sb.from('employees').update({ name: v }).eq('id', panelEmp.id);
+    if (error) toast(errAr(error), false);
+    else { panelEmp.name = v; toast('الاسم اتغيّر ✅'); }
+    input.replaceWith(span);
+    await loadEmployees();
+    const e = employees.find(x => x.id === panelEmp.id);
+    if (e) openPanel(e);
+  };
+};
+
+async function actOn(e, dir) {
+  const { data, error } = await sb.rpc('apply_reward', { p_employee: e.id, p_kind: dir > 0 ? 'reward' : 'penalty', p_points: 5 });
+  if (error) { toast(errAr(error), false); return; }
+  toast((dir > 0 ? '🎁 مكافأة ل' : '⚠️ تنبيه ل') + e.name + ' — الأداء بقى ' + toAr(Math.max(0, Math.min(100, data))) + '٪');
+  document.getElementById('logList').prepend(logRow(dir > 0 ? 'reward' : 'penalty', e.name, null, new Date().toISOString()));
+  await loadEmployees();
+  const ne = employees.find(x => x.id === e.id);
+  if (ne) openPanel(ne);
+}
+
+/* ================= البيانات ================= */
 async function loadEmployees() {
   const { data, error } = await sb.from('employees').select('*').eq('office_id', office.id).order('created_at');
   if (error) { toast(errAr(error), false); return; }
-  document.querySelectorAll('#desks .desk:not(.add)').forEach(x => x.remove());
-  const add = document.getElementById('addDesk');
-  (data || []).filter(e => e.role !== 'manager').forEach(e => document.getElementById('desks').insertBefore(empCard(e), add));
+  employees = data || [];
+  // نشاط النهاردة (رسايل حقيقية)
+  activeToday = new Set();
+  const ids = employees.map(e => e.id);
+  if (ids.length) {
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const { data: msgs } = await sb.from('chat_messages').select('employee_id').in('employee_id', ids).gte('created_at', start.toISOString()).limit(500);
+    msgsToday = (msgs || []).length;
+    (msgs || []).forEach(m => activeToday.add(m.employee_id));
+  }
+  updateHud();
+  renderScenes();
+}
+
+async function updateHud() {
+  const emps = empsOnly();
+  document.getElementById('hEmps').textContent = toAr(emps.length);
+  document.getElementById('hMsgs').textContent = toAr(msgsToday);
+  const avg = emps.length ? Math.round(emps.reduce((s, e) => s + Math.max(0, Math.min(100, e.score)), 0) / emps.length) : 0;
+  document.getElementById('hAvg').textContent = toAr(avg) + '٪';
+  const { count } = await sb.from('orders').select('id', { count: 'exact', head: true }).eq('office_id', office.id);
+  document.getElementById('hOrders').textContent = toAr(count || 0);
 }
 
 async function loadLog() {
@@ -198,40 +654,10 @@ function logRow(kind, name, note, ts) {
   return row;
 }
 
-async function act(desk, dir) {
-  const id = desk.dataset.id, name = desk.dataset.name;
-  const { data, error } = await sb.rpc('apply_reward', { p_employee: id, p_kind: dir > 0 ? 'reward' : 'penalty', p_points: 5 });
-  if (error) { toast(errAr(error), false); return; }
-  const pct = Math.max(0, Math.min(100, data));
-  const bar = desk.querySelector('.pbar i');
-  bar.style.width = pct + '%';
-  desk.querySelector('.score').textContent = toAr(pct) + '٪';
-  desk.querySelector('.mood').textContent = moodOf(pct);
-  const b = badgeOf(pct), bdg = desk.querySelector('.emp-badge');
-  bdg.textContent = b[0]; bdg.className = b[1];
-  document.getElementById('logList').prepend(logRow(dir > 0 ? 'reward' : 'penalty', name, null, new Date().toISOString()));
-}
-
-async function renameEmp(desk) {
-  const h3 = desk.querySelector('h3'), span = h3.querySelector('.emp-name'), btn = h3.querySelector('.rename');
-  const roleFirst = desk.querySelector('.role').textContent.split('—')[0].trim();
-  const input = document.createElement('input');
-  input.className = 'name-input'; input.value = span.textContent.trim();
-  input.placeholder = 'موظف ' + roleFirst;
-  span.replaceWith(input); btn.style.display = 'none';
-  input.focus(); input.select();
-  input.onkeydown = e => { if (e.key === 'Enter') input.blur(); };
-  input.onblur = async () => {
-    const v = input.value.trim() || input.placeholder;
-    const { error } = await sb.from('employees').update({ name: v }).eq('id', desk.dataset.id);
-    if (error) toast(errAr(error), false);
-    span.textContent = v; desk.dataset.name = v;
-    input.replaceWith(span); btn.style.display = '';
-  };
-}
-
 // فتح/إنشاء المكتب
 async function boot() {
+  const flags = await getFlags();
+  deskPrice = Math.max(1, parseInt(flags['desk_price'] || '100', 10) || 100);
   const { data, error } = await sb.from('offices').select('*').eq('owner_id', sess.user.id).order('created_at').limit(1);
   if (error) { toast(errAr(error), false); return; }
   office = (data && data[0]) || null;
@@ -239,6 +665,8 @@ async function boot() {
     document.getElementById('noOffice').style.display = '';
     return;
   }
+  const { data: dr } = await sb.from('desk_requests').select('amount').eq('office_id', office.id).eq('status', 'pending').limit(1);
+  pendingDeskReq = (dr && dr[0]) || null;
   showOffice();
 }
 
@@ -246,6 +674,8 @@ function showOffice() {
   document.getElementById('noOffice').style.display = 'none';
   document.getElementById('officeBody').style.display = '';
   document.getElementById('redeemBar').style.display = '';
+  document.getElementById('hud').style.display = '';
+  document.getElementById('office3').style.display = '';
   document.getElementById('officeName').textContent = '🏢 ' + office.name;
   loadEmployees();
   loadLog();
@@ -260,22 +690,20 @@ document.getElementById('createOfficeBtn').onclick = async () => {
   showOffice();
 };
 
-document.getElementById('buyDesk').onclick = () => { location.href = 'market.html'; };
-
-document.getElementById('addDesk').onclick = () => {
-  const f = document.getElementById('addForm');
-  f.style.display = f.style.display === 'none' ? '' : 'none';
-};
-
 document.getElementById('addEmpBtn').onclick = async () => {
   const job = document.getElementById('empJob').value.trim();
   if (!job) { toast('اكتب وظيفة الموظف الأول', false); return; }
+  if (empsOnly().length >= capacity()) {
+    toast('مكاتبك مليانة — افتح مكتب إضافي بـ' + toAr(deskPrice) + ' جنيه من المكتب المقفول 🔒', false);
+    document.getElementById('office3').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
   const name = document.getElementById('empName').value.trim() || job;
   const { error } = await sb.from('employees').insert({ office_id: office.id, name, job_title: job, source: 'built', score: 100 });
   if (error) { toast(errAr(error), false); return; }
   document.getElementById('empJob').value = ''; document.getElementById('empName').value = '';
   document.getElementById('addForm').style.display = 'none';
-  toast('اتوظّف ' + name + ' ✅');
+  toast('اتوظّف ' + name + ' ✅ — ظهر على مكتبه في المكتب');
   loadEmployees();
 };
 
