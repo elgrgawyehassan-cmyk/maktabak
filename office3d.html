@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المقر ثلاثي الأبعاد — مكتبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ================= المقر ثلاثي الأبعاد ================= */
+.hqhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+.hqhead h1{font-size:26px;font-weight:800}
+.hqhead .sp{flex:1}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{background:transparent;background-image:none;-webkit-appearance:none;border:none;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;border-radius:9px;cursor:pointer}
+.seg button.on{background-image:linear-gradient(120deg,#22d3ee,#8b5cf6 50%,#ec4899);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.4)}
+.banner{border-radius:14px;padding:11px 16px;font-size:13px;margin:10px 0;border:1px solid}
+.banner.warn{background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.4);color:#fde68a}
+.banner.info{background:rgba(34,211,238,.07);border-color:rgba(34,211,238,.35);color:#a5f3fc}
+.banner a{text-decoration:underline}
+
+/* لوحة اليوم */
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.today .t{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.today .t b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.today .t span{font-size:12px;color:var(--muted)}
+.today .t.late b{color:#fca5a5}.today .t.now b{color:#fde68a}.today .t.dec b{color:#c4b5fd}
+
+/* المسرح */
+.stage{position:relative;height:440px;perspective:1300px;perspective-origin:50% 26%;margin-top:6px;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 50% 0%,rgba(139,92,246,.10),transparent 60%)}
+.room{position:absolute;inset:62px 4px 4px;transform-style:preserve-3d;transform:rotateX(56deg);transform-origin:50% 50%}
+.floor{position:absolute;inset:0;transform-style:preserve-3d;border-radius:16px;
+  background:
+    linear-gradient(90deg,rgba(160,180,230,.07) 1px,transparent 1px) 0 0/56px 56px,
+    linear-gradient(0deg,rgba(160,180,230,.07) 1px,transparent 1px) 0 0/56px 56px,
+    radial-gradient(circle at 50% 40%,#1b2747,#0d1424 72%);
+  box-shadow:inset 0 0 90px rgba(34,211,238,.07),0 0 0 1px rgba(120,140,200,.25)}
+.wall{position:absolute;left:0;right:0;top:0;height:110px;transform-origin:top center;transform:rotateX(90deg);
+  background:linear-gradient(180deg,#1a2440,#0c1220);border-bottom:2px solid rgba(34,211,238,.35);
+  border-radius:6px;box-shadow:inset 0 -40px 60px rgba(0,0,0,.45)}
+.wall:after{content:"";position:absolute;inset:auto 18px 14px;height:8px;border-radius:6px;background:rgba(34,211,238,.12)}
+.brand{position:absolute;bottom:0;left:50%;transform:translateX(-50%) rotateX(-56deg);transform-origin:bottom center;white-space:nowrap;font-size:11px;letter-spacing:2.5px;color:#7dd3fc;font-weight:800;opacity:.85}
+
+.zone{position:absolute;border-radius:12px;border:1px solid rgba(120,140,200,.35);background:rgba(120,140,200,.05)}
+.zone .zlab{position:absolute;bottom:2px;left:50%;transform:translateX(-50%) rotateX(-56deg);transform-origin:bottom center;
+  white-space:nowrap;font-size:11px;font-weight:700;color:#cfd6ee;background:rgba(11,15,30,.8);
+  border:1px solid rgba(120,140,200,.35);border-radius:999px;padding:2px 9px}
+.decor{position:absolute;font-size:22px;transform:rotateX(-56deg);transform-origin:bottom center;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+
+.seat{position:absolute;width:0;height:0}
+.av{position:absolute;bottom:0;left:50%;width:124px;margin-left:-62px;transform:rotateX(-56deg);transform-origin:bottom center;
+  cursor:pointer;transition:filter .2s,transform .2s}
+.av:hover{filter:drop-shadow(0 0 14px rgba(34,211,238,.9))}
+.av svg{display:block;width:100%;height:auto}
+.av .nm{position:absolute;bottom:-19px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:700;
+  color:#eef2fb;background:rgba(11,15,30,.85);border:1px solid rgba(120,140,200,.35);border-radius:999px;padding:1px 8px}
+.av .dot{position:absolute;top:6px;right:8px;width:11px;height:11px;border-radius:50%;border:2px solid #0d1424}
+.av.sel{filter:drop-shadow(0 0 16px rgba(251,191,36,.95))}
+.av .bob{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* لوحة 2D */
+.grid2d{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;transition:transform .2s,border-color .2s}
+.mcard:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.55)}
+.mcard .top{display:flex;align-items:center;gap:10px}
+.mcard .avmini{width:44px;height:52px;flex:0 0 44px}
+.mcard h4{font-size:15px;font-weight:800}
+.mcard .sub{font-size:12px;color:var(--muted)}
+.mcard .resp{font-size:12px;color:var(--muted);margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* شارات */
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid}
+.chip.demo{color:#fde68a;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1)}
+.chip.member{color:#6ee7b7;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}
+.chip.ai{color:#c4b5fd;border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.12)}
+.chip.s-new{color:#93c5fd;border-color:rgba(147,197,253,.4);background:rgba(59,130,246,.12)}
+.chip.s-doing{color:#fde68a;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+.chip.s-review{color:#c4b5fd;border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.12)}
+.chip.s-done{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
+.chip.off{color:#94a3b8;border-color:rgba(148,163,184,.35);background:rgba(148,163,184,.08)}
+
+/* لوحة المهام */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.col{background:rgba(20,26,44,.6);border:1px solid var(--line);border-radius:16px;padding:10px;min-height:120px}
+.col h5{font-size:13px;font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;color:#cfd6ee}
+.col h5 i{font-style:normal;color:var(--muted);font-weight:700}
+.tcard{background:rgba(30,38,62,.85);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;cursor:pointer}
+.tcard:hover{border-color:rgba(34,211,238,.5)}
+.tcard .tt{font-size:13px;font-weight:700;line-height:1.5}
+.tcard .meta{font-size:11px;color:var(--muted);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap}
+.tcard .meta .d.late{color:#fca5a5}
+.tcard .meta .d.today{color:#fde68a}
+
+/* لوحة العضو */
+.panel{position:fixed;inset:0;background:rgba(4,7,14,.72);display:none;z-index:60;padding:20px;overflow:auto}
+.panel.open{display:block}
+.panel .box{max-width:460px;margin:40px auto;background:#131a2e;border:1px solid rgba(139,92,246,.45);border-radius:18px;padding:20px}
+.panel h3{font-size:19px;font-weight:800;margin-bottom:2px}
+.panel .p-sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.panel .row button,.panel .row a{flex:1 1 auto}
+.kv{font-size:13px;margin-top:10px;color:#cfd6ee}
+.kv b{color:var(--muted);font-weight:700;display:block;font-size:11.5px;margin-bottom:2px}
+.tlist{margin-top:8px;font-size:12.5px}
+.tlist div{padding:6px 0;border-bottom:1px dashed rgba(120,140,200,.18);display:flex;gap:8px;align-items:center}
+
+/* فورم */
+.form3 .field{margin-bottom:10px}
+.form3 label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.form3 input,.form3 select,.form3 textarea{width:100%;background:rgba(11,15,30,.75);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);font-family:inherit;font-size:14px;padding:9px 12px}
+.form3 textarea{min-height:70px;resize:vertical}
+.form3 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* جدول العملاء */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.tbl th{font-size:11.5px;color:var(--muted);text-align:right;font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:7px 8px;border-bottom:1px solid rgba(120,140,200,.1);vertical-align:middle}
+.tbl select,.tbl input{background:rgba(11,15,30,.7);border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:inherit;font-size:12.5px;padding:5px 8px}
+
+/* تكاملات */
+.ints{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.int{background:rgba(20,26,44,.6);border:1px dashed rgba(148,163,184,.35);border-radius:12px;padding:9px 14px;font-size:12.5px;color:#94a3b8;opacity:.85}
+.sec-h{font-size:17px;font-weight:800;margin:26px 0 4px;display:flex;align-items:center;gap:8px}
+.sec-h small{font-size:11.5px;color:var(--muted);font-weight:600}
+.empty{color:var(--muted);font-size:12.5px;padding:10px 0}
+.btn.sm{padding:7px 14px;font-size:13px;border-radius:10px}
+@media(max-width:760px){
+  .stage{height:400px}
+  .room{inset:110px 6px 6px}
+  .av{width:74px;margin-left:-37px}
+  .board{grid-template-columns:1fr 1fr}
+  .panel .box{margin:10px auto}
+}
+@media(max-width:480px){.board{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="orbs"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">مكتب<span>ك</span></div>
+    <div class="navlinks">
+      <a href="office.html">مكتبي</a>
+      <a href="office3d.html">المقر 3D</a>
+      <a href="manager.html">المدير</a>
+      <a href="market.html">السوق</a>
+      <a href="settings.html">الإعدادات</a>
+    </div>
+    <a class="btn ghost" id="authLink" href="login.html">دخول</a>
+  </nav>
+
+  <div class="hqhead">
+    <h1 id="hqName">🏢 المقر ثلاثي الأبعاد</h1>
+    <span class="badge" id="modeBadge">وضع الزائر</span>
+    <span class="sp"></span>
+    <div class="seg" id="viewSeg">
+      <button data-v="3d" class="on">🏢 المقر 3D</button>
+      <button data-v="2d">🗂️ لوحة 2D</button>
+    </div>
+    <button class="btn sm ghost" id="btnSettings">⚙️ إعدادات المقر</button>
+    <button class="btn sm" id="btnTask">➕ مهمة جديدة</button>
+  </div>
+
+  <div id="bannerGuest" class="banner info" style="display:none">
+    🌐 <b>وضع الزائر:</b> كل حاجة بتتحفظ على المتصفح ده بس (من غير حساب).
+    <a href="login.html?next=office3d.html">سجّل دخولك</a> عشان المقر يتحفظ في حسابك وتشوفه من أي جهاز.
+  </div>
+  <div id="bannerDemo" class="banner warn" style="display:none">
+    🧪 <b>فيه بيانات تجريبية معلّمة</b> (أدوار مبدئية قابلة للتعديل والحذف) — امسحها في أي وقت من «⚙️ إعدادات المقر».
+  </div>
+
+  <div class="today" id="today"></div>
+
+  <div id="view3d">
+    <div class="stage" id="stage">
+      <div class="room">
+        <div class="floor" id="floor"></div>
+        <div class="wall"></div>
+      </div>
+    </div>
+  </div>
+  <div id="view2d" style="display:none">
+    <div class="grid2d" id="grid2d"></div>
+  </div>
+
+  <div class="sec-h">📋 لوحة المهام <small>اسحب من غير ما تسحب — دوس على المهمة عشان تنقلها أو تسلّمها</small></div>
+  <div class="board" id="board"></div>
+
+  <div id="leadsWrap" style="display:none">
+    <div class="sec-h">🤝 العملاء المحتملون <small>المرحلة، آخر تواصل، الإجراء الجاي وموعده</small></div>
+    <div class="notice" style="margin:8px 0">السجل ده بتكتبه بنفسك — مفيش ربط بـ CRM خارجي، فمفيش أي تواصل بيتبعت لوحده.</div>
+    <div style="overflow:auto"><table class="tbl" id="leadsTbl"></table></div>
+    <button class="btn sm ghost" id="btnLead" style="margin-top:10px">➕ عميل محتمل</button>
+  </div>
+
+  <div class="sec-h">🔌 التكاملات <small>مش متصلة — بتظهر كخيارات معطّلة لحد ما تتربط فعلاً</small></div>
+  <div class="ints">
+    <span class="int">📅 تقويم Google — غير متصل</span>
+    <span class="int">📇 CRM — غير متصل</span>
+    <span class="int">💬 واتساب — غير متصل</span>
+    <span class="int">💼 Slack — غير متصل</span>
+    <span class="int">🐙 GitHub — غير متصل</span>
+  </div>
+  <div class="notice" style="margin-top:10px">مفيش أي رسالة أو نشر بيحصل من المقر لوحده. كل حاجة هنا بتتسجل جوه مكتبك وبس.</div>
+
+  <footer style="margin-top:36px">مكتبك © ٢٠٢٦<div class="credit">Designed by Eng. Hassan Elgrgawye</div></footer>
+</div>
+
+<div class="panel" id="panel"><div class="box" id="panelBox"></div></div>
+<div class="panel" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script src="config.js"></script>
+<script type="module">
+import { sb, getSession, getProfile, paintAuthLink, toAr, timeAr, errAr, toast } from './db.js';
+
+paintAuthLink();
+
+/* ================= الحالة ================= */
+const S = { deps: [], team: [], tasks: [], handoffs: [], leads: [], sales: true };
+let MODE = 'guest';          // guest = متصفح بس | db = حساب حقيقي
+let OFFICE = null;
+let VIEW = '3d';
+const LSKEY = 'voffice_v1';
+const T2S = { voffice_departments: 'deps', voffice_team: 'team', voffice_tasks: 'tasks', voffice_handoffs: 'handoffs', voffice_leads: 'leads' };
+const STATUS = { new: 'جديدة', doing: 'قيد التنفيذ', review: 'بانتظار المراجعة', done: 'مكتملة' };
+const AVAIL = { available: ['متاح', '#34d399'], busy: ['مشغول', '#fbbf24'], away: ['بره المكتب', '#94a3b8'], offline: ['أوفلاين', '#64748b'] };
+const KIND = { demo: ['دور تجريبي', 'demo'], member: ['عضو حقيقي', 'member'], ai: ['مساعد AI', 'ai'] };
+const STAGES = { new: 'جديد', contacted: 'تم التواصل', quote: 'عرض سعر', nego: 'تفاوض', won: 'اتقفل — كسب', lost: 'اتقفل — خسارة' };
+const COLORS = ['#22d3ee', '#8b5cf6', '#ec4899', '#34d399', '#fbbf24', '#f472b6'];
+
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id' + Math.random().toString(36).slice(2));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const todayISO = () => new Date().toISOString().slice(0, 10);
+function dAr(d) { if (!d) return '—'; const x = new Date(d + (String(d).length === 10 ? 'T00:00:00' : '')); return isNaN(x) ? '—' : x.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }); }
+const dept = id => S.deps.find(d => d.id === id);
+const member = id => S.team.find(m => m.id === id);
+const deptName = id => (dept(id) || {}).name || 'بدون قسم';
+const mName = id => (member(id) || {}).name || 'غير مسند';
+
+/* ================= طبقة البيانات ================= */
+const LS = {
+  read() { try { return JSON.parse(localStorage.getItem(LSKEY) || 'null'); } catch (e) { return null; } },
+  write() { localStorage.setItem(LSKEY, JSON.stringify({ deps: S.deps, team: S.team, tasks: S.tasks, handoffs: S.handoffs, leads: S.leads, sales: S.sales })); }
+};
+
+const DB = {
+  async load() {
+    if (MODE === 'db') {
+      const [d, t, k, l] = await Promise.all([
+        sb.from('voffice_departments').select('*').eq('office_id', OFFICE.id).order('sort'),
+        sb.from('voffice_team').select('*').eq('office_id', OFFICE.id).order('created_at'),
+        sb.from('voffice_tasks').select('*').eq('office_id', OFFICE.id).order('created_at'),
+        sb.from('voffice_leads').select('*').eq('office_id', OFFICE.id).order('created_at')
+      ]);
+      const err = d.error || t.error || k.error || l.error;
+      if (err) { toast('تعذّر تحميل بيانات المقر: ' + errAr(err), false); }
+      S.deps = d.data || []; S.team = t.data || []; S.tasks = k.data || []; S.leads = l.data || []; S.handoffs = [];
+      const ids = S.tasks.map(x => x.id);
+      if (ids.length) {
+        const h = await sb.from('voffice_handoffs').select('*').in('task_id', ids).order('created_at', { ascending: false }).limit(100);
+        S.handoffs = h.data || [];
+      }
+      S.sales = OFFICE.voffice_sales !== false;
+    } else {
+      const s = LS.read() || {};
+      S.deps = s.deps || []; S.team = s.team || []; S.tasks = s.tasks || [];
+      S.handoffs = s.handoffs || []; S.leads = s.leads || []; S.sales = s.sales !== false;
+    }
+  },
+  async insert(table, row) {
+    if (MODE === 'db') {
+      const { data, error } = await sb.from(table).insert({ ...row, office_id: OFFICE.id }).select().single();
+      if (error) { toast(errAr(error), false); throw error; }
+      S[T2S[table]].push(data); return data;
+    }
+    const rec = { id: uid(), created_at: new Date().toISOString(), ...row };
+    S[T2S[table]].push(rec); LS.write(); return rec;
+  },
+  async update(table, id, patch) {
+    const arr = S[T2S[table]], i = arr.findIndex(x => x.id === id);
+    if (MODE === 'db') {
+      const { error } = await sb.from(table).update(patch).eq('id', id);
+      if (error) { toast(errAr(error), false); throw error; }
+    }
+    if (i >= 0) { arr[i] = { ...arr[i], ...patch }; if (MODE === 'guest') LS.write(); }
+    return arr[i];
+  },
+  async remove(table, id) {
+    if (MODE === 'db') {
+      const { error } = await sb.from(table).delete().eq('id', id);
+      if (error) { toast(errAr(error), false); throw error; }
+    }
+    S[T2S[table]] = S[T2S[table]].filter(x => x.id !== id);
+    if (MODE === 'guest') LS.write();
+  },
+  async saveSales(v) {
+    S.sales = v;
+    if (MODE === 'db') await sb.from('offices').update({ voffice_sales: v }).eq('id', OFFICE.id);
+    else LS.write();
+  }
+};
+
+/* ================= بيانات تجريبية (معلّمة وقابلة للمسح) ================= */
+async function seed() {
+  const deps = [
+    { name: 'الإدارة', icon: '🧭', color: '#8b5cf6', sort: 0 },
+    { name: 'التشغيل', icon: '⚙️', color: '#22d3ee', sort: 1 },
+    { name: 'الإنتاج', icon: '🎬', color: '#ec4899', sort: 2 },
+    { name: 'التسويق والمبيعات', icon: '📣', color: '#fbbf24', sort: 3 },
+    { name: 'خدمة العملاء', icon: '🎧', color: '#34d399', sort: 4 }
+  ];
+  const madeDeps = [];
+  for (const d of deps) madeDeps.push(await DB.insert('voffice_departments', d));
+  const team = [
+    { name: 'مسؤول الإدارة', title: 'إدارة المشروع', dept_id: madeDeps[0].id, responsibilities: 'متابعة الخطة العامة، توزيع الأولويات، ومراجعة التسليمات قبل ما تطلع.', color: '#8b5cf6' },
+    { name: 'مسؤول التشغيل', title: 'تشغيل يومي', dept_id: madeDeps[1].id, responsibilities: 'ترتيب المهام اليومية ومتابعة المواعيد والتنفيذ خطوة بخطوة.', color: '#22d3ee' },
+    { name: 'مسؤول الإنتاج', title: 'تنفيذ وإنتاج', dept_id: madeDeps[2].id, responsibilities: 'تنفيذ المخرجات المطلوبة (محتوى/تصميم/ملفات) وتسليمها للمراجعة.', color: '#ec4899' },
+    { name: 'مسؤول التسويق', title: 'تسويق ومبيعات', dept_id: madeDeps[3].id, responsibilities: 'متابعة العملاء المحتملين، تجهيز العروض، ومتابعة الإجراء الجاي مع كل عميل.', color: '#fbbf24' },
+    { name: 'مسؤول خدمة العملاء', title: 'خدمة عملاء', dept_id: madeDeps[4].id, responsibilities: 'الرد على استفسارات العملاء وتجميع الملاحظات المتكررة للفريق.', color: '#34d399' }
+  ];
+  const madeTeam = [];
+  for (const t of team) madeTeam.push(await DB.insert('voffice_team', { ...t, kind: 'demo', availability: 'available' }));
+  const t1 = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  const t2 = todayISO();
+  const tasks = [
+    { title: 'تجهيز خطة الشهر الجاي', project: 'تشغيل', owner_id: madeTeam[0].id, due_date: todayISO(), status: 'doing', required_output: 'ملف خطة فيه الأولويات والمواعيد' },
+    { title: 'كتابة أول ٣ بوستات', project: 'تسويق', owner_id: madeTeam[2].id, due_date: t1, status: 'doing', required_output: '٣ نصوص جاهزة للنشر' },
+    { title: 'مراجعة ردود العملاء الأسبوع ده', project: 'خدمة عملاء', owner_id: madeTeam[4].id, due_date: t2, status: 'review', required_output: 'ملخص بأهم ٥ ملاحظات' },
+    { title: 'ترتيب ملفات المشروع', project: 'تشغيل', owner_id: madeTeam[1].id, due_date: t2, status: 'new', required_output: 'مجلد منظم + فهرس' },
+    { title: 'تسليم تقرير الأسبوع', project: 'إدارة', owner_id: madeTeam[0].id, due_date: t1, status: 'done', required_output: 'تقرير PDF' }
+  ];
+  for (const t of tasks) await DB.insert('voffice_tasks', t);
+  const leads = [
+    { name: 'عميل تجريبي ١', stage: 'contacted', last_contact: t1, next_action: 'متابعة العرض', next_action_at: t2 },
+    { name: 'عميل تجريبي ٢', stage: 'quote', last_contact: t2, next_action: 'تأكيد السعر', next_action_at: todayISO() }
+  ];
+  for (const l of leads) await DB.insert('voffice_leads', l);
+}
+
+/* ================= الشخصية (SVG خفيف) ================= */
+function avatarSVG(m) {
+  const c = m.color || '#22d3ee';
+  return '<svg viewBox="0 0 100 122"><g class="bob">'
+    + '<ellipse cx="50" cy="117" rx="24" ry="5" fill="rgba(0,0,0,.45)"/>'
+    + '<path d="M24 116 Q22 72 50 70 Q78 72 76 116 Z" fill="' + c + '"/>'
+    + '<path d="M50 70 Q62 78 66 116 L34 116 Q38 78 50 70 Z" fill="rgba(255,255,255,.16)"/>'
+    + '<rect x="30" y="96" width="14" height="24" rx="6" fill="#1e293b"/>'
+    + '<rect x="56" y="96" width="14" height="24" rx="6" fill="#1e293b"/>'
+    + '<circle cx="50" cy="44" r="21" fill="#f0c08a"/>'
+    + '<path d="M29 42 Q27 17 50 17 Q73 17 71 42 Q64 30 55 32 Q59 38 52 38 Q44 28 35 36 Q30 38 29 42 Z" fill="#2b2118"/>'
+    + '<circle cx="42" cy="46" r="3.4" fill="#fff"/><circle cx="42.6" cy="46.6" r="1.8" fill="#241d18"/>'
+    + '<circle cx="58" cy="46" r="3.4" fill="#fff"/><circle cx="58.6" cy="46.6" r="1.8" fill="#241d18"/>'
+    + '<path d="M45 55 q5 4 10 0" stroke="#a4523a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    + '</g></svg>';
+}
+
+/* ================= تخطيط المقر ================= */
+const ZONES = [
+  { x: 3, y: 16, w: 29, h: 25 }, { x: 35, y: 16, w: 29, h: 25 }, { x: 67, y: 16, w: 29, h: 25 },
+  { x: 3, y: 45, w: 29, h: 25 }, { x: 35, y: 45, w: 29, h: 25 }, { x: 67, y: 45, w: 29, h: 25 }
+];
+const SEAT = [[0.3, 0.62], [0.7, 0.62], [0.5, 0.95], [0.16, 0.95], [0.84, 0.95]];
+const MEET = { x: 34, y: 2, w: 32, h: 11 };
+const RECEP = { x: 38, y: 76, w: 24, h: 12 };
+
+function seatOf(m) {
+  const di = Math.max(0, S.deps.findIndex(d => d.id === m.dept_id));
+  const z = ZONES[di % ZONES.length];
+  const inDept = S.team.filter(x => (x.dept_id || null) === (m.dept_id || null));
+  const k = Math.max(0, inDept.findIndex(x => x.id === m.id)) % SEAT.length;
+  return { x: z.x + SEAT[k][0] * z.w, y: z.y + SEAT[k][1] * z.h };
+}
+
+function render3D() {
+  const f = document.getElementById('floor');
+  let h = '<div class="seat" style="left:50%;top:1.5%"><div class="brand">M A K T A B A K · المقر</div></div>';
+  h += '<div class="zone" style="left:' + MEET.x + '%;top:' + MEET.y + '%;width:' + MEET.w + '%;height:' + MEET.h + '%">'
+    + '<span class="zlab">🪑 غرفة الاجتماعات</span><span class="decor" style="left:46%;top:38%">🪑</span></div>';
+  h += '<div class="zone" style="left:' + RECEP.x + '%;top:' + RECEP.y + '%;width:' + RECEP.w + '%;height:' + RECEP.h + '%">'
+    + '<span class="zlab">🛎️ الاستقبال</span><span class="decor" style="left:44%;top:30%">🛎️</span></div>';
+  S.deps.slice(0, 6).forEach((d, i) => {
+    const z = ZONES[i];
+    h += '<div class="zone" style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%;border-color:' + d.color + '55;background:' + d.color + '0f">'
+      + '<span class="zlab" style="border-color:' + d.color + '66">' + esc(d.icon || '🏢') + ' ' + esc(d.name) + '</span></div>';
+  });
+  S.team.forEach(m => {
+    const p = seatOf(m);
+    const av = AVAIL[m.availability] || AVAIL.available;
+    const n = S.tasks.filter(t => t.owner_id === m.id && t.status !== 'done').length;
+    h += '<div class="seat" style="left:' + p.x + '%;top:' + p.y + '%">'
+      + '<div class="av" data-m="' + m.id + '" title="' + esc(m.name) + '">'
+      + avatarSVG(m)
+      + '<span class="dot" style="background:' + av[1] + '"></span>'
+      + '<span class="nm">' + esc(m.name) + (n ? ' · ' + toAr(n) : '') + '</span>'
+      + '</div></div>';
+  });
+  f.innerHTML = h;
+  f.querySelectorAll('.av').forEach(el => el.onclick = () => openMember(el.dataset.m));
+}
+
+function render2D() {
+  const g = document.getElementById('grid2d');
+  g.innerHTML = S.team.length ? '' : '<div class="empty">مفيش أعضاء لسه — ضيف من الإعدادات.</div>';
+  S.team.forEach(m => {
+    const av = AVAIL[m.availability] || AVAIL.available;
+    const d = document.createElement('div');
+    d.className = 'mcard';
+    d.innerHTML = '<div class="top"><div class="avmini">' + avatarSVG(m) + '</div><div>'
+      + '<h4>' + esc(m.name) + '</h4><div class="sub">' + esc(m.title || '') + ' · ' + esc(deptName(m.dept_id)) + '</div>'
+      + '<div style="margin-top:4px"><span class="chip ' + KIND[m.kind][1] + '">' + KIND[m.kind][0] + '</span> '
+      + '<span class="chip off">' + av[0] + '</span></div></div></div>'
+      + '<div class="resp">' + esc(m.responsibilities || 'مفيش مسؤوليات مكتوبة') + '</div>';
+    d.onclick = () => openMember(m.id);
+    g.appendChild(d);
+  });
+}
+
+function renderToday() {
+  const t = todayISO();
+  const open = S.tasks.filter(x => x.status !== 'done');
+  const late = open.filter(x => x.due_date && x.due_date < t).length;
+  const now = open.filter(x => x.due_date === t).length;
+  const dec = S.tasks.filter(x => x.status === 'review').length;
+  document.getElementById('today').innerHTML =
+    '<div class="t late"><b>' + toAr(late) + '</b><span>متأخر</span></div>'
+    + '<div class="t now"><b>' + toAr(now) + '</b><span>مستحق النهاردة</span></div>'
+    + '<div class="t dec"><b>' + toAr(dec) + '</b><span>بانتظار مراجعتك</span></div>'
+    + '<div class="t"><b>' + toAr(open.length) + '</b><span>مهام شغالة</span></div>';
+}
+
+function renderBoard() {
+  const b = document.getElementById('board');
+  b.innerHTML = '';
+  Object.keys(STATUS).forEach(st => {
+    const list = S.tasks.filter(t => t.status === st);
+    const col = document.createElement('div');
+    col.className = 'col';
+    col.innerHTML = '<h5>' + STATUS[st] + '<i>' + toAr(list.length) + '</i></h5>';
+    if (!list.length) col.innerHTML += '<div class="empty">فاضي</div>';
+    list.forEach(t => {
+      const m = member(t.owner_id);
+      const cls = t.due_date && t.due_date < todayISO() ? 'late' : (t.due_date === todayISO() ? 'today' : '');
+      const c = document.createElement('div');
+      c.className = 'tcard';
+      c.innerHTML = '<div class="tt">' + esc(t.title) + '</div><div class="meta">'
+        + (t.project ? '<span>📁 ' + esc(t.project) + '</span>' : '')
+        + '<span>👤 ' + esc(m ? m.name : 'غير مسند') + '</span>'
+        + '<span class="d ' + cls + '">📅 ' + dAr(t.due_date) + '</span></div>';
+      c.onclick = () => openTask(t.id);
+      col.appendChild(c);
+    });
+    b.appendChild(col);
+  });
+}
+
+function renderLeads() {
+  const w = document.getElementById('leadsWrap');
+  w.style.display = S.sales ? '' : 'none';
+  if (!S.sales) return;
+  const tb = document.getElementById('leadsTbl');
+  tb.innerHTML = '<tr><th>العميل</th><th>المرحلة</th><th>آخر تواصل</th><th>الإجراء الجاي</th><th>موعده</th><th></th></tr>';
+  if (!S.leads.length) tb.innerHTML += '<tr><td colspan="6" class="empty">مفيش عملاء مسجلين</td></tr>';
+  S.leads.forEach(l => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + esc(l.name) + '</td>'
+      + '<td><select data-f="stage">' + Object.keys(STAGES).map(k => '<option value="' + k + '"' + (l.stage === k ? ' selected' : '') + '>' + STAGES[k] + '</option>').join('') + '</select></td>'
+      + '<td><input type="date" data-f="last_contact" value="' + (l.last_contact || '') + '"></td>'
+      + '<td><input data-f="next_action" value="' + esc(l.next_action || '') + '" placeholder="مثال: متابعة العرض"></td>'
+      + '<td><input type="date" data-f="next_action_at" value="' + (l.next_action_at || '') + '"></td>'
+      + '<td><button class="btn sm ghost" data-del="1">✕</button></td>';
+    tr.querySelectorAll('[data-f]').forEach(inp => inp.onchange = async () => {
+      await DB.update('voffice_leads', l.id, { [inp.dataset.f]: inp.value });
+      toast('اتحفظ ✅');
+    });
+    tr.querySelector('[data-del]').onclick = async () => { await DB.remove('voffice_leads', l.id); renderLeads(); };
+    tb.appendChild(tr);
+  });
+}
+
+function renderAll() { renderToday(); render3D(); render2D(); renderBoard(); renderLeads(); }
+
+/* ================= واجهات ================= */
+const $ = id => document.getElementById(id);
+function showPanel(h) { $('panelBox').innerHTML = h; $('panel').classList.add('open'); }
+function hidePanel() { $('panel').classList.remove('open'); }
+function showModal(h) { $('modalBox').innerHTML = h; $('modal').classList.add('open'); }
+function hideModal() { $('modal').classList.remove('open'); }
+
+function openMember(id) {
+  const m = member(id); if (!m) return;
+  const av = AVAIL[m.availability] || AVAIL.available;
+  const tasks = S.tasks.filter(t => t.owner_id === m.id);
+  const open = tasks.filter(t => t.status !== 'done');
+  const lastUp = tasks.map(t => t.updated_at || t.created_at).sort().pop();
+  showPanel(
+    '<div style="display:flex;gap:12px;align-items:center">'
+    + '<div style="width:58px;flex:0 0 58px">' + avatarSVG(m) + '</div>'
+    + '<div><h3>' + esc(m.name) + '</h3><div class="p-sub">' + esc(m.title || '') + ' · ' + esc(deptName(m.dept_id)) + '</div></div></div>'
+    + '<div style="margin-top:10px"><span class="chip ' + KIND[m.kind][1] + '">' + KIND[m.kind][0] + '</span> '
+    + '<span class="chip off">' + av[0] + '</span></div>'
+    + '<div class="kv"><b>المسؤوليات</b>' + esc(m.responsibilities || 'مفيش مسؤوليات مكتوبة') + '</div>'
+    + '<div class="kv"><b>آخر تحديث</b>' + (lastUp ? timeAr(lastUp) : 'مفيش نشاط مسجل') + '</div>'
+    + '<div class="kv"><b>الحالة (بتتضبط يدوي)</b><select id="pAvail">'
+    + Object.keys(AVAIL).map(k => '<option value="' + k + '"' + (m.availability === k ? ' selected' : '') + '>' + AVAIL[k][0] + '</option>').join('')
+    + '</select></div>'
+    + '<div class="kv"><b>المهام الحالية (' + toAr(open.length) + ')</b><div class="tlist">'
+    + (tasks.length ? tasks.map(t => '<div><span class="chip s-' + t.status + '">' + STATUS[t.status] + '</span><span>' + esc(t.title) + '</span></div>').join('')
+      : '<div class="empty">مفيش مهام مسندة لسه</div>')
+    + '</div></div>'
+    + '<div class="row"><button class="btn sm" id="pAssign">➕ أسند مهمة</button>'
+    + '<button class="btn sm ghost" id="pEdit">✏️ تعديل</button>'
+    + '<button class="btn sm ghost" id="pDel">🗑️ حذف</button>'
+    + '<button class="btn sm ghost" id="pClose">✖ إغلاق</button></div>'
+  );
+  $('pAvail').onchange = async e => { await DB.update('voffice_team', m.id, { availability: e.target.value }); toast('الحالة اتغيرت ✅'); renderAll(); };
+  $('pAssign').onclick = () => { hidePanel(); taskForm(null, m.id); };
+  $('pEdit').onclick = () => { hidePanel(); memberForm(m); };
+  $('pDel').onclick = async () => {
+    if (!confirm('تحذف ' + m.name + '؟ مهامه هتفضل موجودة بس من غير مسؤول.')) return;
+    await DB.remove('voffice_team', m.id); hidePanel(); renderAll(); toast('اتحذف');
+  };
+  $('pClose').onclick = hidePanel;
+}
+
+function memberForm(m) {
+  const isNew = !m;
+  showModal('<h3>' + (isNew ? '➕ عضو جديد' : '✏️ تعديل عضو') + '</h3>'
+    + '<div class="form3" style="margin-top:12px">'
+    + '<div class="field"><label>الاسم</label><input id="fName" value="' + esc(isNew ? '' : m.name) + '" placeholder="مثال: مسؤول التشغيل"></div>'
+    + '<div class="two"><div class="field"><label>المسمى</label><input id="fTitle" value="' + esc(isNew ? '' : (m.title || '')) + '"></div>'
+    + '<div class="field"><label>القسم</label><select id="fDept">' + S.deps.map(d => '<option value="' + d.id + '"' + (!isNew && m.dept_id === d.id ? ' selected' : '') + '>' + esc(d.icon + ' ' + d.name) + '</option>').join('') + '</select></div></div>'
+    + '<div class="field"><label>المسؤوليات</label><textarea id="fResp" placeholder="بيعمل إيه ويسلّم إيه ولمين">' + esc(isNew ? '' : (m.responsibilities || '')) + '</textarea></div>'
+    + '<div class="field"><label>النوع</label><select id="fKind">'
+    + '<option value="demo"' + (!isNew && m.kind === 'demo' ? ' selected' : '') + '>دور تجريبي (شخصية عرض)</option>'
+    + '<option value="member"' + (!isNew && m.kind === 'member' ? ' selected' : '') + '>عضو حقيقي ليه حساب</option>'
+    + '<option value="ai"' + (!isNew && m.kind === 'ai' ? ' selected' : '') + ' disabled>مساعد AI (محتاج ربط فعلي)</option>'
+    + '</select></div>'
+    + '<div class="row"><button class="btn sm" id="fSave">حفظ</button><button class="btn sm ghost" id="fCancel">إلغاء</button></div></div>');
+  $('fCancel').onclick = hideModal;
+  $('fSave').onclick = async () => {
+    const name = $('fName').value.trim();
+    if (!name) { toast('اكتب الاسم الأول', false); return; }
+    const row = {
+      name, title: $('fTitle').value.trim(), dept_id: $('fDept').value || null,
+      responsibilities: $('fResp').value.trim(), kind: $('fKind').value
+    };
+    if (isNew) await DB.insert('voffice_team', { ...row, availability: 'available', color: COLORS[S.team.length % COLORS.length] });
+    else await DB.update('voffice_team', m.id, row);
+    hideModal(); renderAll(); toast('اتحفظ ✅');
+  };
+}
+
+function taskForm(t, preOwner) {
+  const isNew = !t;
+  showModal('<h3>' + (isNew ? '➕ مهمة جديدة' : '✏️ تعديل المهمة') + '</h3>'
+    + '<div class="form3" style="margin-top:12px">'
+    + '<div class="field"><label>عنوان المهمة</label><input id="tTitle" value="' + esc(isNew ? '' : t.title) + '" placeholder="مثال: تجهيز خطة الشهر"></div>'
+    + '<div class="two"><div class="field"><label>المشروع</label><input id="tProj" value="' + esc(isNew ? '' : (t.project || '')) + '"></div>'
+    + '<div class="field"><label>الموعد</label><input type="date" id="tDue" value="' + (isNew ? todayISO() : (t.due_date || '')) + '"></div></div>'
+    + '<div class="two"><div class="field"><label>المسؤول عن التسليم</label><select id="tOwner">'
+    + '<option value="">— من غير مسؤول —</option>'
+    + S.team.map(m => '<option value="' + m.id + '"' + ((!isNew && t.owner_id === m.id) || (isNew && preOwner === m.id) ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('')
+    + '</select></div>'
+    + '<div class="field"><label>الحالة</label><select id="tStatus">'
+    + Object.keys(STATUS).map(k => '<option value="' + k + '"' + ((!isNew && t.status === k) || (isNew && k === 'new') ? ' selected' : '') + '>' + STATUS[k] + '</option>').join('')
+    + '</select></div></div>'
+    + '<div class="field"><label>المخرج المطلوب</label><textarea id="tOut" placeholder="إيه اللي المفروض يتسلّم">' + esc(isNew ? '' : (t.required_output || '')) + '</textarea></div>'
+    + '<div class="row"><button class="btn sm" id="tSave">حفظ</button><button class="btn sm ghost" id="tCancel">إلغاء</button></div></div>');
+  $('tCancel').onclick = hideModal;
+  $('tSave').onclick = async () => {
+    const title = $('tTitle').value.trim();
+    if (!title) { toast('اكتب عنوان المهمة', false); return; }
+    const row = {
+      title, project: $('tProj').value.trim(), due_date: $('tDue').value || null,
+      owner_id: $('tOwner').value || null, status: $('tStatus').value,
+      required_output: $('tOut').value.trim(), updated_at: new Date().toISOString()
+    };
+    if (isNew) await DB.insert('voffice_tasks', row);
+    else await DB.update('voffice_tasks', t.id, row);
+    hideModal(); renderAll(); toast('المهمة اتحفظت ✅');
+  };
+}
+
+function openTask(id) {
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  const hs = S.handoffs.filter(h => h.task_id === t.id);
+  showModal('<h3>' + esc(t.title) + '</h3>'
+    + '<div class="p-sub">' + esc(t.project || 'بدون مشروع') + ' · ' + esc(mName(t.owner_id)) + ' · ' + dAr(t.due_date) + '</div>'
+    + '<div><span class="chip s-' + t.status + '">' + STATUS[t.status] + '</span></div>'
+    + '<div class="kv"><b>المخرج المطلوب</b>' + esc(t.required_output || 'مش مكتوب') + '</div>'
+    + '<div class="form3" style="margin-top:12px"><div class="field"><label>تغيير الحالة</label><select id="kStatus">'
+    + Object.keys(STATUS).map(k => '<option value="' + k + '"' + (t.status === k ? ' selected' : '') + '>' + STATUS[k] + '</option>').join('')
+    + '</select></div></div>'
+    + '<div class="kv"><b>سجل التسليمات (' + toAr(hs.length) + ')</b>'
+    + (hs.length ? hs.map(h => '<div style="font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(120,140,200,.18)">'
+      + '↪ من <b>' + esc(mName(h.from_member)) + '</b> لـ <b>' + esc(mName(h.to_member)) + '</b> — ' + esc(h.delivered || '') 
+      + (h.next_owner ? ' · الخطوة الجاية على ' + esc(mName(h.next_owner)) : '')
+      + '<div style="color:var(--muted);font-size:11px">' + timeAr(h.created_at) + '</div></div>').join('')
+      : '<div class="empty">مفيش تسليمات لسه</div>')
+    + '</div>'
+    + '<div class="row"><button class="btn sm" id="kHand">↪️ تسليم لقسم تاني</button>'
+    + '<button class="btn sm ghost" id="kEdit">✏️ تعديل</button>'
+    + '<button class="btn sm ghost" id="kDel">🗑️ حذف</button>'
+    + '<button class="btn sm ghost" id="kClose">✖ إغلاق</button></div>');
+  $('kStatus').onchange = async e => {
+    await DB.update('voffice_tasks', t.id, { status: e.target.value, updated_at: new Date().toISOString() });
+    toast('الحالة بقت: ' + STATUS[e.target.value]); hideModal(); renderAll();
+  };
+  $('kHand').onclick = () => handoffForm(t.id);
+  $('kEdit').onclick = () => taskForm(t);
+  $('kDel').onclick = async () => { if (!confirm('تحذف المهمة؟')) return; await DB.remove('voffice_tasks', t.id); hideModal(); renderAll(); };
+  $('kClose').onclick = hideModal;
+}
+
+function handoffForm(taskId) {
+  const t = S.tasks.find(x => x.id === taskId); if (!t) return;
+  showModal('<h3>↪️ تسليم: ' + esc(t.title) + '</h3>'
+    + '<div class="p-sub">مين سلّم، إيه اللي اتسلّم، ومين عليه الخطوة الجاية</div>'
+    + '<div class="form3" style="margin-top:12px">'
+    + '<div class="two"><div class="field"><label>مين سلّم (الحالي)</label><input value="' + esc(mName(t.owner_id)) + '" disabled></div>'
+    + '<div class="field"><label>لمين</label><select id="hTo">' + S.team.filter(m => m.id !== t.owner_id).map(m => '<option value="' + m.id + '">' + esc(m.name + ' — ' + deptName(m.dept_id)) + '</option>').join('') + '</select></div></div>'
+    + '<div class="field"><label>اتسلّم إيه</label><textarea id="hDeliv" placeholder="مثال: ٣ نصوص جاهزة + صور"></textarea></div>'
+    + '<div class="two"><div class="field"><label>الخطوة الجاية على مين</label><select id="hNext">' + S.team.map(m => '<option value="' + m.id + '">' + esc(m.name) + '</option>').join('') + '</select></div>'
+    + '<div class="field"><label>الحالة بعد التسليم</label><select id="hStatus">'
+    + Object.keys(STATUS).map(k => '<option value="' + k + '"' + (k === 'review' ? ' selected' : '') + '>' + STATUS[k] + '</option>').join('')
+    + '</select></div></div>'
+    + '<div class="row"><button class="btn sm" id="hSave">سجّل التسليم</button><button class="btn sm ghost" id="hCancel">إلغاء</button></div></div>');
+  $('hCancel').onclick = hideModal;
+  $('hSave').onclick = async () => {
+    const to = $('hTo').value;
+    if (!to) { toast('اختار مين هيستلم', false); return; }
+    await DB.insert('voffice_handoffs', {
+      task_id: t.id, from_member: t.owner_id || null, to_member: to,
+      delivered: $('hDeliv').value.trim(), next_owner: $('hNext').value || null
+    });
+    await DB.update('voffice_tasks', t.id, { owner_id: to, status: $('hStatus').value, updated_at: new Date().toISOString() });
+    hideModal(); renderAll(); toast('التسليم اتسجل ✅ المهمة بقت عند ' + mName(to));
+  };
+}
+
+/* ================= الإعدادات ================= */
+function settingsModal() {
+  const demoCount = S.team.filter(m => m.kind === 'demo').length;
+  showModal('<h3>⚙️ إعدادات المقر</h3>'
+    + '<div class="p-sub">' + (MODE === 'db' ? 'محفوظ في حسابك — متاح من أي جهاز' : 'وضع الزائر — محفوظ على المتصفح ده بس') + '</div>'
+    + (MODE === 'db' ? '<div class="form3"><div class="field"><label>اسم المكتب</label><div style="display:flex;gap:8px"><input id="sOffice" value="' + esc(OFFICE.name) + '"><button class="btn sm" id="sOfficeSave">حفظ</button></div></div></div>' : '')
+    + '<div class="kv"><b>الأقسام (' + toAr(S.deps.length) + ')</b><div class="tlist">'
+    + (S.deps.length ? S.deps.map(d => '<div><span>' + esc(d.icon + ' ' + d.name) + '</span><button class="btn sm ghost" data-deldept="' + d.id + '" style="margin-inline-start:auto;padding:3px 10px">✕</button></div>').join('') : '<div class="empty">مفيش أقسام</div>')
+    + '</div>'
+    + '<div style="display:flex;gap:6px;margin-top:8px"><input id="sDepName" placeholder="قسم جديد… مثال: المالية" style="flex:1"><input id="sDepIcon" placeholder="🏢" value="🏢" style="width:64px;text-align:center"><button class="btn sm" id="sDepAdd">➕</button></div></div>'
+    + '<div class="kv"><b>أعضاء الفريق (' + toAr(S.team.length) + ')</b><div class="tlist">'
+    + (S.team.length ? S.team.map(m => '<div><span>' + esc(m.name) + ' <span class="chip ' + KIND[m.kind][1] + '" style="font-size:10px">' + KIND[m.kind][0] + '</span></span>'
+      + '<button class="btn sm ghost" data-editm="' + m.id + '" style="margin-inline-start:auto;padding:3px 10px">✏️</button>'
+      + '<button class="btn sm ghost" data-delm="' + m.id + '" style="padding:3px 10px">✕</button></div>').join('') : '<div class="empty">مفيش أعضاء</div>')
+    + '</div><button class="btn sm" id="sAddMember" style="margin-top:8px">➕ عضو جديد</button></div>'
+    + '<div class="kv"><b>قسم المبيعات</b>'
+    + '<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:4px"><input type="checkbox" id="sSales" ' + (S.sales ? 'checked' : '') + ' style="width:auto"> اعرض سجل العملاء المحتملين</label></div>'
+    + '<div class="kv"><b>البيانات التجريبية</b>'
+    + '<div style="font-size:12.5px;color:var(--muted)">عندك ' + toAr(demoCount) + ' دور تجريبي. مسحهم مش بيمسح الأقسام ولا المهام اللي عملتها بنفسك.</div>'
+    + '<div class="row"><button class="btn sm ghost" id="sClearDemo">🧪 امسح البيانات التجريبية</button>'
+    + '<button class="btn sm ghost" id="sClearAll">🗑️ امسح كل حاجة</button></div></div>'
+    + '<div class="row"><button class="btn sm ghost" id="sClose">✖ إغلاق</button></div>');
+
+  if (MODE === 'db') {
+    $('sOfficeSave').onclick = async () => {
+      const v = $('sOffice').value.trim() || 'مكتبي';
+      const { error } = await sb.from('offices').update({ name: v }).eq('id', OFFICE.id);
+      if (error) { toast(errAr(error), false); return; }
+      OFFICE.name = v; $('hqName').textContent = '🏢 ' + v; toast('اسم المكتب اتحفظ ✅');
+    };
+  }
+  $('sSales').onchange = async e => { await DB.saveSales(e.target.checked); renderLeads(); toast('اتحفظ ✅'); };
+  $('sDepAdd').onclick = async () => {
+    const name = $('sDepName').value.trim(); if (!name) { toast('اكتب اسم القسم', false); return; }
+    await DB.insert('voffice_departments', { name, icon: $('sDepIcon').value.trim() || '🏢', color: COLORS[S.deps.length % COLORS.length], sort: S.deps.length });
+    settingsModal(); renderAll(); toast('القسم اتضاف ✅');
+  };
+  $('sAddMember').onclick = () => memberForm(null);
+  document.querySelectorAll('[data-deldept]').forEach(b => b.onclick = async () => {
+    if (!confirm('تحذف القسم؟ الأعضاء هيفضلوا موجودين من غير قسم.')) return;
+    await DB.remove('voffice_departments', b.dataset.deldept); settingsModal(); renderAll();
+  });
+  document.querySelectorAll('[data-delm]').forEach(b => b.onclick = async () => {
+    await DB.remove('voffice_team', b.dataset.delm); settingsModal(); renderAll();
+  });
+  document.querySelectorAll('[data-editm]').forEach(b => b.onclick = () => memberForm(member(b.dataset.editm)));
+  $('sClearDemo').onclick = async () => {
+    if (!confirm('يمسح الأدوار التجريبية والمهام والعملاء التجريبيين؟')) return;
+    for (const m of S.team.filter(x => x.kind === 'demo')) await DB.remove('voffice_team', m.id);
+    for (const t of S.tasks) await DB.remove('voffice_tasks', t.id);
+    for (const l of S.leads) await DB.remove('voffice_leads', l.id);
+    markNoReseed(); settingsModal(); renderAll(); toast('البيانات التجريبية اتمسحت');
+  };
+  $('sClearAll').onclick = async () => {
+    if (!confirm('يمسح كل حاجة في المقر (أقسام، أعضاء، مهام، عملاء)؟')) return;
+    for (const t of S.tasks) await DB.remove('voffice_tasks', t.id);
+    for (const m of S.team) await DB.remove('voffice_team', m.id);
+    for (const d of S.deps) await DB.remove('voffice_departments', d.id);
+    for (const l of S.leads) await DB.remove('voffice_leads', l.id);
+    markNoReseed(); settingsModal(); renderAll(); toast('اتمسح كله');
+  };
+  $('sClose').onclick = hideModal;
+}
+
+function markNoReseed() { try { localStorage.setItem('voffice_noreseed', '1'); } catch (e) {} }
+
+/* ================= التنقل بين العروض ================= */
+$('viewSeg').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('viewSeg').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  VIEW = b.dataset.v;
+  $('view3d').style.display = VIEW === '3d' ? '' : 'none';
+  $('view2d').style.display = VIEW === '2d' ? '' : 'none';
+});
+
+$('btnTask').onclick = () => taskForm(null);
+$('btnSettings').onclick = settingsModal;
+$('btnLead').onclick = async () => {
+  const name = prompt('اسم العميل المحتمل؟'); if (!name) return;
+  await DB.insert('voffice_leads', { name: name.trim(), stage: 'new', next_action: '', last_contact: todayISO() });
+  renderLeads(); toast('اتضاف ✅');
+};
+$('panel').onclick = e => { if (e.target.id === 'panel') hidePanel(); };
+$('modal').onclick = e => { if (e.target.id === 'modal') hideModal(); };
+
+/* ================= البداية ================= */
+async function boot() {
+  const sess = await getSession();
+  if (sess) {
+    MODE = 'db';
+    $('modeBadge').textContent = 'محفوظ في حسابك';
+    const { data } = await sb.from('offices').select('*').eq('owner_id', sess.user.id).order('created_at').limit(1);
+    OFFICE = (data && data[0]) || null;
+    if (!OFFICE) {
+      const ins = await sb.from('offices').insert({ owner_id: sess.user.id, name: 'مكتبي' }).select().single();
+      OFFICE = ins.data;
+    }
+  } else {
+    MODE = 'guest';
+    $('modeBadge').textContent = 'وضع الزائر';
+    $('bannerGuest').style.display = '';
+  }
+  await DB.load();
+  const noReseed = (() => { try { return localStorage.getItem('voffice_noreseed') === '1'; } catch (e) { return false; } })();
+  if (!S.deps.length && !S.team.length && !S.tasks.length && !noReseed) {
+    await seed();
+    await DB.load();
+  }
+  if (S.team.some(m => m.kind === 'demo')) $('bannerDemo').style.display = '';
+  $('hqName').textContent = '🏢 ' + ((OFFICE && OFFICE.name) || 'المقر ثلاثي الأبعاد');
+  if (window.innerWidth < 760) {
+    $('viewSeg').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    $('viewSeg').querySelector('[data-v="2d"]').classList.add('on');
+    VIEW = '2d';
+    $('view3d').style.display = 'none'; $('view2d').style.display = '';
+  }
+  renderAll();
+}
+
+boot();
+</script>
+</body>
+</html>
